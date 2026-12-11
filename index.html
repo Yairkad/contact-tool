@@ -65,6 +65,35 @@
   .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#17324d;color:#fff;padding:9px 16px;border-radius:9px;opacity:0;transition:.25s;pointer-events:none;z-index:50}
   .toast.on{opacity:1}
   .empty{text-align:center;color:var(--mute);padding:24px}
+  .tabs.top{flex-wrap:nowrap;overflow-x:auto;gap:4px;margin:0 -14px 12px;padding:0 14px;scrollbar-width:none}
+  .tabs.top button{flex:1 0 auto;min-width:0;padding:8px 10px;font-size:14px;flex-direction:column;gap:2px;border-radius:10px}
+  .tabs.top button .ic{font-size:18px;line-height:1}
+  .upl{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .upl input[type=file]{display:none}
+  .cand{display:flex;gap:10px;align-items:flex-start;padding:10px 2px;border-bottom:1px solid var(--line)}
+  .cand:last-child{border-bottom:0}
+  .cand>input{width:auto;margin-top:4px}
+  .cand .bd{flex:1;min-width:0}
+  .cand .l1{display:flex;justify-content:space-between;gap:8px;align-items:center}
+  .cand .nm{font-weight:600}
+  .cand .l2{color:var(--mute);font-size:13px;margin-top:2px}
+  .cand select{width:auto;padding:4px 8px;font-size:13px}
+  .nowrap{white-space:nowrap}
+  .cc{border:1px solid var(--line);border-radius:10px;margin-bottom:8px}
+  .cc summary{list-style:none;cursor:pointer;padding:10px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .cc summary::-webkit-details-marker{display:none}
+  .cc summary .who{flex:1;min-width:140px}
+  .cc .ed{padding:0 12px 12px;display:grid;gap:8px}
+  .areas{display:flex;flex-wrap:wrap;gap:6px}
+  .areas label{border:1px solid var(--line);border-radius:99px;padding:4px 10px;font-size:13px;display:inline-flex;gap:4px;align-items:center;cursor:pointer}
+  .areas label:has(input:checked){background:#e3eeff;border-color:#9dbcf5;color:#1f4fa8}
+  .areas label:has(input:disabled){opacity:.45;cursor:default}
+  .areas input{display:none}
+  .chip.area{background:#e3eeff;color:#1f4fa8}
+  .person .actions>*{min-width:80px}
+  .share{display:flex;gap:6px;margin-top:8px}
+  .share select{flex:1}
+  .share button{flex:0 0 auto}
 </style>
 </head>
 <body>
@@ -315,9 +344,9 @@ function autoAssign(){
 function renderAdmin(){
   $('#hTitle').textContent = 'פנייה למועמדים';
   $('#hSub').textContent = 'מסך מנהל';
-  const tabs = [['list','מועמדים ושיוך'],['coords','אחראים'],['tpls','נוסחי הודעות'],['areas','אזורים'],['links','קישורים לאחראים']];
+  const tabs = [['list','👥','מועמדים'],['coords','🙋','אחראים'],['tpls','✉️','נוסחים'],['areas','📍','שכונות'],['links','🔗','קישורים']];
   $('#app').innerHTML = `
-    <div class="tabs">${tabs.map(([k,v]) => `<button data-tab="${k}" class="${A.tab===k?'on':''}">${v}</button>`).join('')}</div>
+    <div class="tabs top">${tabs.map(([k,ic,v]) => `<button data-tab="${k}" class="${A.tab===k?'on':''}"><span class="ic">${ic}</span>${v}</button>`).join('')}</div>
     <section class="panel on" id="panel"></section>`;
   $('#app').querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { A.tab = b.dataset.tab; renderAdmin(); });
   ({ list: panelList, coords: panelCoords, tpls: panelTpls, areas: panelAreas, links: panelLinks })[A.tab]();
@@ -331,12 +360,11 @@ function panelList(){
   const rows = A.cands.filter(c => pend ? !c.a : (c.a && (!A.fCoord || c.a === A.fCoord)));
   $('#panel').innerHTML = `
     <div class="card">
-      <h2>העלאת רשימה</h2>
-      <div class="row">
-        <input type="file" id="file" accept=".csv,.xlsx,.xls">
-        <label class="auto mute"><input type="checkbox" id="merge" checked style="width:auto"> מיזוג עם הרשימה הקיימת (שומר שיוכים)</label>
+      <div class="upl">
+        <label class="btn pri" style="background:var(--pri);color:#fff;border-color:var(--pri)">📤 העלה רשימה<input type="file" id="file" accept=".csv,.xlsx,.xls"></label>
+        <label class="mute"><input type="checkbox" id="merge" checked style="width:auto"> מיזוג עם הקיימת</label>
       </div>
-      <div class="mute" style="margin-top:6px">נשמרים רק שם, טלפון, כתובת ותאריך. ת"ז, מייל ויישוב לא נשמרים.</div>
+      <div class="mute" style="margin-top:6px">CSV או Excel. נשמרים רק שם, טלפון, כתובת ותאריך.</div>
     </div>
     <div class="card">
       <div class="tabs">
@@ -350,15 +378,17 @@ function panelList(){
         <select id="assignTo"><option value="">— ${pend ? 'בחר אחראי לשיוך' : 'העבר לאחראי אחר / בטל שיוך'} —</option>${A.coords.map(c => `<option value="${c.id}">${esc(c.n)}</option>`).join('')}${pend ? '' : '<option value="-">ביטול שיוך (חזרה לממתינים)</option>'}</select>
         <button class="pri auto" id="assignBtn">${pend ? 'שייך' : 'עדכן'} מסומנים (<span id="selCount">${A.sel.size}</span>)</button>
       </div>
-      ${pend && unassigned ? '<div class="row" style="margin-bottom:8px"><button class="auto" id="autoBtn">⚡ שייך אוטומטית לפי שכונה</button><span class="mute">כתובת שלא זוהתה – בוחרים לה שכונה בעמודת "אזור" והיא נשמרת לפעם הבאה</span></div>' : ''}
+      ${pend && unassigned ? '<div class="row" style="margin-bottom:8px"><button class="auto" id="autoBtn">⚡ שייך אוטומטית לפי שכונה</button><span class="mute">כתובת שלא זוהתה: בוחרים שכונה ליד השם, והיא נשמרת לפעם הבאה</span></div>' : ''}
       ${A.coords.length ? '' : '<div class="mute" style="margin-bottom:8px">כדי לשייך מועמדים, קודם הוסף אחראים בלשונית "אחראים".</div>'}
-      ${rows.length ? `<div class="tbl-wrap"><table>
-        <thead><tr><th style="width:34px"><input type="checkbox" id="selAll" style="width:auto"></th><th>שם</th><th>כתובת</th><th>אזור</th><th>טלפון</th><th>נוצר</th><th>אחראי</th></tr></thead>
-        <tbody>${rows.map(c => `<tr>
-          <td><input type="checkbox" data-sel="${c.id}" ${A.sel.has(c.id)?'checked':''} style="width:auto"></td>
-          <td>${esc(c.f)} ${esc(c.l)}</td><td>${esc(c.c)}</td><td>${(z => z ? esc(z) : !c.c.trim() ? '<span class="mute">אין כתובת</span>' : `<select data-map="${c.id}" style="min-width:110px"><option value="">שכונה?</option>${AREA_NAMES.map(a => `<option>${a}</option>`).join('')}</select>`)(areaOf(c.c, A.areas))}</td><td dir="ltr" style="text-align:right">${fmtPhone(c.p)}</td><td>${esc(c.d)}</td>
-          <td>${c.a && coordById(c.a) ? `<span class="chip">${esc(coordById(c.a).n)}</span>` : '<span class="mute">—</span>'}</td></tr>`).join('')}
-        </tbody></table></div>` : `<div class="empty">${!A.cands.length ? 'עדיין לא הועלתה רשימה' : pend ? 'כולם משויכים 👍' : 'אין משויכים בסינון הזה'}</div>`}
+      ${rows.length ? `<label class="mute" style="display:flex;gap:6px;align-items:center;padding:0 2px 4px"><input type="checkbox" id="selAll" style="width:auto"> סמן הכל (${rows.length})</label>
+        <div class="tbl-wrap" style="padding:0 10px">${rows.map(c => `<div class="cand">
+          <input type="checkbox" data-sel="${c.id}" ${A.sel.has(c.id)?'checked':''}>
+          <div class="bd">
+            <div class="l1"><span class="nm">${esc(c.f)} ${esc(c.l)}</span>
+              ${(z => z ? `<span class="chip area">${esc(z)}</span>` : !c.c.trim() ? '<span class="chip">אין כתובת</span>' : `<select data-map="${c.id}"><option value="">שכונה?</option>${AREA_NAMES.map(a => `<option>${a}</option>`).join('')}</select>`)(areaOf(c.c, A.areas))}</div>
+            <div class="l2">${c.c ? esc(c.c) + ' · ' : ''}<span class="nowrap" dir="ltr">${fmtPhone(c.p)}</span>${c.d ? ' · ' + esc(c.d) : ''}${c.a && coordById(c.a) ? ' · <b>' + esc(coordById(c.a).n) + '</b>' : ''}</div>
+          </div></div>`).join('')}
+        </div>` : `<div class="empty">${!A.cands.length ? 'עדיין לא הועלתה רשימה' : pend ? 'כולם משויכים 👍' : 'אין משויכים בסינון הזה'}</div>`}
       ${A.cands.length ? '<div style="margin-top:10px"><button class="danger" id="clearAll">מחק את כל הרשימה</button></div>' : ''}
     </div>`;
 
@@ -415,18 +445,22 @@ function panelCoords(){
     <div class="card">
       <h2>אחראים (${A.coords.length})</h2>
       ${A.coords.length ? A.coords.map(c => `
-        <div class="coord-item">
-          <input class="nm" data-f="n" data-id="${c.id}" value="${esc(c.n)}">
-          <input style="flex:0 0 130px" data-f="p" data-id="${c.id}" value="${esc(localPhone(c.p))}" inputmode="tel">
-          <input class="nm" data-f="r" data-id="${c.id}" value="${esc(c.r)}">
-          <span class="mute">${A.cands.filter(x => x.a === c.id).length} מועמדים</span>
-          <button class="danger auto" data-del="${c.id}">מחק</button>
-          <div style="flex-basis:100%;display:flex;gap:10px;flex-wrap:wrap" class="mute">שכונות:
-            ${AREA_NAMES.map(a => { const own = A.coords.find(o => o.id !== c.id && (o.z || []).includes(a));
-              return `<label title="${own ? 'משויך ל' + esc(own.n) : ''}"><input type="checkbox" style="width:auto" data-zc="${c.id}" value="${a}" ${(c.z || []).includes(a) ? 'checked' : ''} ${own ? 'disabled' : ''}> ${a}${own ? ' (' + esc(own.n) + ')' : ''}</label>`; }).join('')}
-            <label><input type="radio" name="fb" style="width:auto" data-fb="${c.id}" ${c.fb ? 'checked' : ''}> מקבל מועמדים בלי כתובת</label>
+        <details class="cc" data-cc="${c.id}" ${A.openCoord === c.id ? 'open' : ''}>
+          <summary>
+            <div class="who"><b>${esc(c.n)}</b> <span class="mute">${esc(c.r)}</span><div class="mute"><span dir="ltr">${fmtPhone(c.p)}</span> · ${A.cands.filter(x => x.a === c.id).length} מועמדים</div></div>
+            ${(c.z || []).map(a => `<span class="chip area">${esc(a)}</span>`).join('')}${c.fb ? '<span class="chip warn">בלי כתובת</span>' : ''}${(c.z || []).length || c.fb ? '' : '<span class="chip warn">אין שכונה</span>'}
+            <span class="mute">✏️</span>
+          </summary>
+          <div class="ed">
+            <div class="row"><input data-f="n" data-id="${c.id}" value="${esc(c.n)}" placeholder="שם"><input data-f="p" data-id="${c.id}" value="${esc(localPhone(c.p))}" inputmode="tel" placeholder="טלפון"></div>
+            <input data-f="r" data-id="${c.id}" value="${esc(c.r)}" placeholder="תפקיד">
+            <div class="mute">שכונות:</div>
+            <div class="areas">${AREA_NAMES.map(a => { const own = A.coords.find(o => o.id !== c.id && (o.z || []).includes(a));
+              return `<label title="${own ? 'משויך ל' + esc(own.n) : ''}"><input type="checkbox" data-zc="${c.id}" value="${a}" ${(c.z || []).includes(a) ? 'checked' : ''} ${own ? 'disabled' : ''}>${a}${own ? ' · ' + esc(own.n) : ''}</label>`; }).join('')}</div>
+            <label class="mute"><input type="radio" name="fb" style="width:auto" data-fb="${c.id}" ${c.fb ? 'checked' : ''}> מקבל מועמדים בלי כתובת</label>
+            <div><button class="danger" data-del="${c.id}">מחק אחראי</button></div>
           </div>
-        </div>`).join('') : '<div class="empty">אין אחראים עדיין</div>'}
+        </details>`).join('') : '<div class="empty">אין אחראים עדיין</div>'}
     </div>`;
   $('#cAdd').onclick = () => {
     const n = $('#cN').value.trim(); if (!n) return toast('חסר שם');
@@ -437,6 +471,7 @@ function panelCoords(){
     const c = coordById(inp.dataset.id); const f = inp.dataset.f;
     c[f] = f === 'p' ? normPhone(inp.value) : inp.value.trim(); saveA(); toast('נשמר');
   });
+  $('#panel').querySelectorAll('[data-cc]').forEach(d => d.ontoggle = () => { if (d.open) A.openCoord = d.dataset.cc; else if (A.openCoord === d.dataset.cc) A.openCoord = ''; });
   $('#panel').querySelectorAll('[data-zc]').forEach(cb => cb.onchange = () => {
     const c = coordById(cb.dataset.zc); c.z = (c.z || []).filter(a => a !== cb.value); if (cb.checked) c.z.push(cb.value);
     saveA(); renderAdmin(); toast('נשמר');
@@ -663,19 +698,21 @@ function renderCoord(){
     ${shown.length ? shown.map(x => `
       <div class="person">
         <div class="top">
-          <div><div class="name">${esc(x.f)} ${esc(x.l)}</div><div class="mute">${esc(x.c)}${x.c ? ' · ' : ''}<span dir="ltr">${fmtPhone(x.p)}</span>${x.d ? ' · נרשם ' + esc(x.d) : ''}${x.m ? ' · נשלחה הודעה ' + x.m : ''}</div></div>
+          <div><div class="name">${esc(x.f)} ${esc(x.l)}</div><div class="mute">${esc(x.c)}${x.c ? ' · ' : ''}<span class="nowrap" dir="ltr">${fmtPhone(x.p)}</span>${x.d ? ' · נרשם ' + esc(x.d) : ''}${x.m ? ' · נשלחה הודעה ' + x.m : ''}</div></div>
           <span class="chip s-${x.s}">${statusLabel(x.s)}</span>
         </div>
         <div class="actions">
           ${t.map(([title], i) => `<button class="wa" data-send="${x.id}" data-t="${i}">${esc(title.split('–')[0].trim() || 'הודעה ' + (i+1))}</button>`).join('')}
-          <a class="btn" href="tel:${localPhone(x.p)}">📞 חיוג</a>
+          <a class="btn" href="tel:${localPhone(x.p)}" style="flex:0 0 auto">📞</a>
         </div>
         <div class="row" style="margin-top:8px">
           <select data-st="${x.id}">${STATUSES.map(([k, v]) => `<option value="${k}" ${x.s===k?'selected':''}>${v}</option>`).join('')}</select>
-          ${(x.s === 'pend' || x.s === 'ok') ? `<select class="auto" data-area="${x.id}" title="אזור">${x.z ? '' : '<option value="">בחר אזור…</option>'}${AREA_NAMES.map(a => `<option ${x.z===a?'selected':''}>${a}</option>`).join('')}</select>
-          <button class="wa auto" data-share="${x.id}">👤 שתף איש קשר</button>` : ''}
           ${x.s === 'oth' ? `<input data-note="${x.id}" value="${esc(x.n)}" placeholder="פירוט...">` : ''}
         </div>
+        ${(x.s === 'pend' || x.s === 'ok') ? `<div class="share">
+          <select data-area="${x.id}" title="שכונה">${x.z ? '' : '<option value="">בחר שכונה…</option>'}${AREA_NAMES.map(a => `<option ${x.z===a?'selected':''}>${a}</option>`).join('')}</select>
+          <button class="wa" data-share="${x.id}">👤 שתף איש קשר</button>
+        </div>` : ''}
       </div>`).join('') : `<div class="empty">${C.filter === 'all' && list.length ? 'כל הכבוד, אין ממתינים 🎉' : 'אין מועמדים בסינון הזה'}</div>`}`;
   $('#app').querySelectorAll('[data-flt]').forEach(b => b.onclick = () => { C.filter = b.dataset.flt; renderCoord(); });
   $('#app').querySelectorAll('[data-st]').forEach(s => s.onchange = () => {
