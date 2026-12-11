@@ -703,7 +703,7 @@ function renderCoord(){
         </div>
         <div class="row" style="margin-top:6px">
           <span class="mute">${x.z ? esc(contactName(x, x.z)) : ''}</span>
-          <label class="auto ${x.g ? '' : 'mute'}" style="display:inline-flex;gap:5px;align-items:center;font-size:13px"><input type="checkbox" data-grp="${x.id}" ${x.g ? 'checked' : ''} style="width:auto"> ${x.g ? '✅ ' : ''}נשלח לקבוצה</label>
+          <label class="auto ${x.g ? '' : 'mute'}" style="display:inline-flex;gap:5px;align-items:center;font-size:13px;${x.g ? 'color:var(--wa);font-weight:600' : ''}"><input type="checkbox" data-grp="${x.id}" ${x.g ? 'checked' : ''} style="width:auto"> נשלח לקבוצה</label>
         </div>` : ''}
       </div>`).join('') : `<div class="empty">${C.filter === 'all' && list.length ? 'כל הכבוד, אין ממתינים 🎉' : 'אין מועמדים בסינון הזה'}</div>`}`;
   $('#app').querySelectorAll('[data-flt]').forEach(b => b.onclick = () => { C.filter = b.dataset.flt; renderCoord(); });
