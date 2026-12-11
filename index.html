@@ -119,7 +119,7 @@
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid = () => Math.random().toString(36).slice(2, 9);
-function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), 2000); }
+function toast(msg, ms = 2000){ const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), ms); }
 const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } };
 const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 
@@ -172,14 +172,15 @@ function vcard(x, area){
 async function shareContact(x, area){
   const name = contactName(x, area);
   const file = new File([vcard(x, area)], `${x.f} ${x.l}`.trim() + '.vcf', { type: 'text/vcard' });
+  // אנדרואיד (כרום) לא מאפשר לשתף קובץ vcf – אז מורידים אותו, ופתיחתו שומרת את איש הקשר בטלפון
   if (navigator.canShare && navigator.canShare({ files: [file] })){
-    try { await navigator.share({ files: [file] }); } catch (e) { if (e.name !== 'AbortError') toast('השיתוף נכשל'); }
-    return;
+    try { await navigator.share({ files: [file] }); return; }
+    catch (e) { if (e.name === 'AbortError') return; }
   }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([vcard(x, area)], { type: 'text/x-vcard' })); a.download = file.name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
   try { await navigator.clipboard.writeText(name); } catch {}
-  toast('הקובץ ירד והשם הועתק');
+  toast('כרטיס איש הקשר ירד – פתח אותו כדי לשמור. אחר כך בוואטסאפ: 📎 ← איש קשר', 6000);
 }
 const waLink = (phone, text) => `https://wa.me/${normPhone(phone)}?text=${encodeURIComponent(text)}`;
 
