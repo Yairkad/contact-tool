@@ -116,8 +116,8 @@ function varsFor(cand, coord){
 }
 const VAR_NAMES = ['שם_פרטי','שם_משפחה','שם_מלא','כתובת','שם_אחראי','טלפון_אחראי','תפקיד_אחראי'];
 /* ===================== אזורים ושמירת איש קשר ===================== */
-// טיוטה ראשונית לפי רשימת הרחובות של data.gov.il – לבדוק ולתקן בלשונית "אזורים"
-const DEFAULT_AREAS = {"רמה א'": ["נהר הדן", "נחל דולב", "נחל יעלה", "נחל מאור", "נחל מטע", "נחל קטלב", "נחל רזיאל", "נחל שמשון", "נחל תמנע", "נחל אלכסנדר", "נחל אל-על", "נהר הירדן", "נחל אוריה", "נחל איילון", "נחל גילה", "נחל לוז", "נחל לכיש", "נחל מיכה", "נחל נחשון", "נחל נועם", "נחל הקישון", "נהר הירקון", "נחל רמות", "נחל שורק", "נחל שחם", "נחל תמר", "אחיה השילוני", "חגי הנביא", "יונה בן אמיתי", "נחום הנביא", "נחל שניר", "נחל זויתן", "נחל זוהר", "נחל חבר", "נחל עין גדי", "נחל ערוגות", "שביל הגיחון", "נחל רפאים", "נחל הבשור", "נחל רביבים", "נחל אכזיב", "נחל משמר", "נחל ניצנים", "חצרות ערבי הנחל", "נחל סנסן", "שביל הנחש", "נריה הנביא", "נחל צאלים", "נחל פולג", "נחל קדרון", "נחל פרת", "נחל נובע"], "רמה ב'": ["הצדיק משטפנשט", "דרכי אליעזר", "בן עזאי", "רבי יוסי בן קיסמא", "עקביא בן מהללאל", "דובר שלום", "רבי פנחס בן יאיר", "אוהל יהושע", "רבי ישמעאל", "קדושת אהרון", "רבי ינאי", "תכלת מרדכי", "רבי עקיבא", "רשב\"ג", "רבי יהושע", "רבי יהודה הנשיא", "רבי לויטס", "רבי אלעזר", "רשב\"י", "רבי מאיר בעל הנס", "רבי טרפון", "רבי צדוק", "ריב\"ל", "רבן יוחנן בן זכאי"], "רמה ג'": ["אליהו הנביא", "אלישע הנביא", "הושע הנביא", "זכריה הנביא", "חבקוק הנביא", "יואל הנביא", "חברון", "קריית ארבע", "באר שבע", "טבריה", "יבנה", "ירושלים", "צפת", "שמואל הנביא", "מצפה הרש\"פ", "הלל", "פעמי משיח", "מעלות הרמ\"א", "מחזיקי הדת", "האדמו\"ר מבעלזא", "אהבת שלום", "אמרי נועם", "בעל התניא", "האדמור מרוז'ין", "האדר\"ת", "הבעל שם טוב", "הגאון מוילנא", "שלמה המלך", "המלך דוד", "שאול המלך", "אסתר", "רות", "דניאל", "נחמיה", "עזרא", "מלאכי הנביא", "עידו הנביא", "משה רבנו", "ישעיהו הנביא", "מרים הנביאה", "יחזקאל הנביא", "ירמיהו הנביא", "תפארת נפתלי", "החוזה מלובלין", "המגיד ממעזריטש", "הנצ\"יב", "הנביא צפניה"], "רמה ד'": ["רב ששת", "רב אבהו", "האמוראים", "רבינא", "רב תנחומא", "רב פפא", "רב זביד", "רב אמי", "רב אשי", "אביי", "רב עולא", "רב אמימר", "רב זירא", "רבא", "רב חנן", "רב שילא", "ריש לקיש", "רב מנשיא", "רב המנונא", "מר עוקבא", "נהרדעא", "תלמוד בבלי", "רב כהנא", "מערבא", "פומפדיתא", "תלמוד ירושלמי", "רב אבדימי", "רב עמרם", "רב מרי", "סורא", "בר קפרא", "רבי ברכיה", "רבי חנינא", "רבי יצחק נפחא", "מר זוטרא", "רב חסדא", "רבי חזקיה", "רב חלקיה בר טובי", "מר ינוקא", "רב חננאל", "רבי פרדא", "רב משרשיא", "זעירי", "רב ייבא סבא", "אילפא", "רבי חלבו"], "רמה ה'": [], "ותיקה": ["הרצל", "שביל הל\"ה", "ז'בוטינסקי", "החלוצים", "העליה", "האומן", "תחנת הרכבת", "משטרת הרטוב", "ביחר שמשון", "ארלוזורוב", "דם המכבים", "המשלט", "הנשיא", "עמק הזיתים", "הגפן", "דליה", "סמדר", "מנוח", "שועלי שמשון", "רמת לח\"י", "המעפילים", "גור אריה", "ביאליק", "בני דן", "האלה", "המכתש", "אליכין", "בוסקילה יוסף", "אלעזרי", "בית ג'מאל", "השקד", "מעלה דוד", "מעלה הסיירים", "מעלה הצופים", "מעלה יאיר", "המורה יעקב", "סיני", "האצ\"ל", "מצדה", "רמב\"ם", "הבנאי", "המסגר", "ויצ\"ו", "השבעה", "בן צבי", "קרן היסוד", "אלון יגאל", "בית זולוטוב", "אולפן המשטרה", "מרכז קליטה", "החרש", "מורדי הגטאות", "הותיקים", "שביל התמרים", "מורי יעקב", "בן גרא", "רביצקי", "תפארת משה", "אלנקוה רפאל", "הדקל", "הסיגלית", "הרקפת", "הנורית", "האיריס", "הכלנית", "הסביון", "הנרקיס", "שביל האשל", "שקמה", "הארזים", "תדהר", "הדובדבן", "פרס ראובן", "נופי הדר", "אבא נעמת", "יהודה המכבי", "האלון", "רימון", "יונתן בן עוזיאל", "כביש 38", "חיד\"א", "בן ציון אבא שאול", "החפץ חיים", "בן איש חי", "השושן", "החצב", "החרצית", "החבצלת", "הציפורן", "היסמין", "נתיב מאיר", "קארו יוסף", "רבי צדקה יהודה", "בן אליעזר", "בן גוריון", "בר אילן", "יצחק שדה", "רש\"י", "סיתוונית", "ורד", "סחלב", "זכרון יעקב", "סולם יעקב", "אמרי אמת", "חזון איש", "הרב מבריסק", "הרב ספקטור", "אהבת ישראל", "הרב הרצוג", "רבנו חיים הלוי", "קהילת יעקב", "שפת אמת", "המהרי\"ל דיסקין", "לב שמחה", "אור החיים", "אחיעזר", "אור שמח", "מעשי חייא", "בית ישראל", "שער השמיים", "מנחת יצחק", "ברכת אברהם", "מעפילי אגוז", "אשר", "גד", "שמעון", "ראובן", "לנר דן", "מגן קלמן", "אדם יקותיאל", "מנדלר אלברט", "לוין אריה", "גונן שמואל", "לסקוב חיים", "אשכול לוי", "גלעד", "הארבל", "החרמון", "התבור", "דרך רבין יצחק", "הגליל", "עלית הנוער", "הגולן", "בן זאב יהודה", "נפתלי", "בן גוריון פולה", "ידין יגאל", "מקלף מרדכי", "דורי יעקב", "רזיאל דוד", "משעול המתמיד", "המורה צבי", "השיטה", "התאנה", "ההדר", "החרובים", "הערבה", "הברוש", "תאשור", "האורן", "האתרוג", "ההדס", "התפוח", "האגס", "האפרסק", "הארז", "הערמון", "הצאלה", "השיזף", "הדולב", "הרטוב", "אביטל", "אורטל", "מיטל", "רויטל", "הר נבו", "דרך החיים", "הר בשן", "הר המוריה", "הר מירון", "הר גבנונים", "אבן גבירול", "יהודה הלוי", "נעמי שמר", "מנור אהוד", "בנאי יוסי", "רחל המשוררת", "טורקיז", "הר הכרמל", "היצירה", "התעשיה", "העמל", "המלאכה", "ההכשרה", "החרוצים", "וירג'יניה", "הסוללה", "חושן", "הצבע", "הנביא עובדיה", "הנביא עמוס", "נתן הנביא", "חולדה הנביאה", "דלומיט", "גרניט", "יהלום", "אודם", "בזלת", "ספיר", "טופז", "סלע", "בנימין", "קריסטל", "בעל הסולם", "אדרת אליהו", "אהרונסון", "אהרן שמי", "טרומפלדור", "רועי קליין", "פרנק", "פרנקל", "יונתן", "השלושה", "יאיר", "האחים", "אלבז", "משה ארנס", "חביבה רייך", "סנש", "חגואל"], "רמת אברהם": ["הרב האדמו\"ר החלוץ", "הרב גריינימן", "הרב יוסף עזרן", "הרב אלישיב", "הרב יעקב יוסף", "הרב יצחק כדורי", "הרב מנחם פרוש", "הרב מרדכי צמח אליהו", "הרב קוק", "הרב שלמה לורניץ", "חלקת יהושע", "יוכבד", "נועם אלימלך", "תמר", "הרב שלמה זלמן", "הרש\"ר הירש", "דבורה הנביאה", "הרב אברהם שפירא", "דרכי איש", "הרב איידלשטיין", "הרב ישראל גרוסמן", "הרב ליפקוביץ", "הרב ברוק"]};
+// מיפוי רחוב → שכונה. מתמלא מהמסך של המנהל (בחירת שכונה לכתובת שלא זוהתה)
+const DEFAULT_AREAS = {"רמה א'": ["נהר הדן", "נחל דולב", "נחל יעלה", "נחל מאור", "נחל מטע", "נחל קטלב", "נחל רזיאל", "נחל שמשון", "נחל תמנע", "נחל אלכסנדר", "נחל אל-על", "נהר הירדן", "נחל אוריה", "נחל איילון", "נחל גילה", "נחל לוז", "נחל לכיש", "נחל מיכה", "נחל נחשון", "נחל נועם", "נחל הקישון", "נהר הירקון", "נחל רמות", "נחל שורק", "נחל שחם", "נחל תמר", "אחיה השילוני", "חגי הנביא", "יונה בן אמיתי", "נחום הנביא", "נחל שניר", "נחל זויתן", "נחל זוהר", "נחל חבר", "נחל עין גדי", "נחל ערוגות", "שביל הגיחון", "נחל רפאים", "נחל הבשור", "נחל רביבים", "נחל אכזיב", "נחל משמר", "נחל ניצנים", "חצרות ערבי הנחל", "נחל סנסן", "שביל הנחש", "נריה הנביא", "נחל צאלים", "נחל פולג", "נחל קדרון", "נחל פרת", "נחל נובע"], "רמה ב'": [], "רמה ג'": [], "רמה ד'": ["רב ששת", "רב אבהו", "האמוראים", "רבינא", "רב תנחומא", "רב פפא", "רב זביד", "רב אמי", "רב אשי", "אביי", "רב עולא", "רב אמימר", "רב זירא", "רבא", "רב חנן", "רב שילא", "ריש לקיש", "רב מנשיא", "רב המנונא", "מר עוקבא", "נהרדעא", "תלמוד בבלי", "רב כהנא", "מערבא", "פומפדיתא", "תלמוד ירושלמי", "רב אבדימי", "רב עמרם", "רב מרי", "סורא", "בר קפרא", "רבי ברכיה", "רבי חנינא", "רבי יצחק נפחא", "מר זוטרא", "רב חסדא", "רבי חזקיה", "רב חלקיה בר טובי", "מר ינוקא", "רב חננאל", "רבי פרדא", "רב משרשיא", "זעירי", "רב ייבא סבא", "אילפא", "רבי חלבו"], "רמה ה'": [], "ותיקה": [], "רמת אברהם": ["הרב ישראל גרוסמן"]};
 const AREA_NAMES = Object.keys(DEFAULT_AREAS);
 const normAddr = s => ' ' + String(s ?? '').replace(/["'״׳`]/g, '').replace(/(^|\s)(רח|רחוב|שד|שדרות|סמ|סמטת)(?=[\s.])/g, ' ').replace(/[\d,.\-\/()]+/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
 // מחזיר אזור לפי הכתובת, או '' אם לא זוהה
@@ -131,6 +131,8 @@ function areaOf(addr, areas){
     for (const st of streets){ const n = normAddr(st); if (n.length > len && a.includes(n)) { best = area; len = n.length; } }
   return best;
 }
+// שם הרחוב בלי מספר ובלי "בית שמש" – כך הוא נשמר במיפוי
+const streetKey = addr => normAddr(addr).replace(/ בית שמש /g, ' ').trim();
 const contactName = (x, area) => `${x.f} ${x.l}`.trim() + `, (בית שמש${area ? ', ' + area : ''})`;
 const vEsc = s => String(s).replace(/([\\,;])/g, '\\$1');
 function vcard(x, area){
@@ -293,12 +295,22 @@ const A = {
   coords: load('ct_coords', []),
   tpls: load('ct_tpls', DEFAULT_TPLS),
   cands: load('ct_cands', []),
-  areas: load('ct_areas', DEFAULT_AREAS),
+  areas: load('ct_areas2', DEFAULT_AREAS),
   sent: load('ct_sent', {}), // coordId → חתימת הרשימה שנשלחה אחרונה
   tab: 'list', sel: new Set(), view: 'pending', fCoord: ''
 };
-const saveA = () => { save('ct_coords', A.coords); save('ct_tpls', A.tpls); save('ct_cands', A.cands); save('ct_sent', A.sent); save('ct_areas', A.areas); };
+const saveA = () => { save('ct_coords', A.coords); save('ct_tpls', A.tpls); save('ct_cands', A.cands); save('ct_sent', A.sent); save('ct_areas2', A.areas); };
 const coordById = id => A.coords.find(c => c.id === id);
+// שיוך אוטומטי של מי שעוד לא משויך: לפי שכונה, ומי שאין לו כתובת – לאחראי שמסומן "בלי כתובת"
+function autoAssign(){
+  const fb = A.coords.find(c => c.fb); let n = 0;
+  for (const x of A.cands){
+    if (x.a) continue;
+    const to = !x.c.trim() ? fb : (z => z && A.coords.find(c => (c.z || []).includes(z)))(areaOf(x.c, A.areas));
+    if (to){ x.a = to.id; n++; }
+  }
+  return n;
+}
 
 function renderAdmin(){
   $('#hTitle').textContent = 'פנייה למועמדים';
@@ -338,12 +350,13 @@ function panelList(){
         <select id="assignTo"><option value="">— ${pend ? 'בחר אחראי לשיוך' : 'העבר לאחראי אחר / בטל שיוך'} —</option>${A.coords.map(c => `<option value="${c.id}">${esc(c.n)}</option>`).join('')}${pend ? '' : '<option value="-">ביטול שיוך (חזרה לממתינים)</option>'}</select>
         <button class="pri auto" id="assignBtn">${pend ? 'שייך' : 'עדכן'} מסומנים (<span id="selCount">${A.sel.size}</span>)</button>
       </div>
+      ${pend && unassigned ? '<div class="row" style="margin-bottom:8px"><button class="auto" id="autoBtn">⚡ שייך אוטומטית לפי שכונה</button><span class="mute">כתובת שלא זוהתה – בוחרים לה שכונה בעמודת "אזור" והיא נשמרת לפעם הבאה</span></div>' : ''}
       ${A.coords.length ? '' : '<div class="mute" style="margin-bottom:8px">כדי לשייך מועמדים, קודם הוסף אחראים בלשונית "אחראים".</div>'}
       ${rows.length ? `<div class="tbl-wrap"><table>
         <thead><tr><th style="width:34px"><input type="checkbox" id="selAll" style="width:auto"></th><th>שם</th><th>כתובת</th><th>אזור</th><th>טלפון</th><th>נוצר</th><th>אחראי</th></tr></thead>
         <tbody>${rows.map(c => `<tr>
           <td><input type="checkbox" data-sel="${c.id}" ${A.sel.has(c.id)?'checked':''} style="width:auto"></td>
-          <td>${esc(c.f)} ${esc(c.l)}</td><td>${esc(c.c)}</td><td>${(z => z ? esc(z) : '<span class="chip warn">לא זוהה</span>')(areaOf(c.c, A.areas))}</td><td dir="ltr" style="text-align:right">${fmtPhone(c.p)}</td><td>${esc(c.d)}</td>
+          <td>${esc(c.f)} ${esc(c.l)}</td><td>${esc(c.c)}</td><td>${(z => z ? esc(z) : !c.c.trim() ? '<span class="mute">אין כתובת</span>' : `<select data-map="${c.id}" style="min-width:110px"><option value="">שכונה?</option>${AREA_NAMES.map(a => `<option>${a}</option>`).join('')}</select>`)(areaOf(c.c, A.areas))}</td><td dir="ltr" style="text-align:right">${fmtPhone(c.p)}</td><td>${esc(c.d)}</td>
           <td>${c.a && coordById(c.a) ? `<span class="chip">${esc(coordById(c.a).n)}</span>` : '<span class="mute">—</span>'}</td></tr>`).join('')}
         </tbody></table></div>` : `<div class="empty">${!A.cands.length ? 'עדיין לא הועלתה רשימה' : pend ? 'כולם משויכים 👍' : 'אין משויכים בסינון הזה'}</div>`}
       ${A.cands.length ? '<div style="margin-top:10px"><button class="danger" id="clearAll">מחק את כל הרשימה</button></div>' : ''}
@@ -358,7 +371,7 @@ function panelList(){
         list.forEach(c => { const o = old.get(c.id); if (o) c.a = o.a; old.set(c.id, c); });
         A.cands = [...old.values()];
       } else A.cands = list;
-      A.sel.clear(); saveA(); renderAdmin(); toast(`נטענו ${list.length} מועמדים`);
+      const n = autoAssign(); A.sel.clear(); saveA(); renderAdmin(); toast(`נטענו ${list.length} מועמדים · ${n} שויכו אוטומטית`);
     } catch (err) { alert(err.message); }
   };
   $('#panel').querySelectorAll('[data-view]').forEach(b => b.onclick = () => { A.view = b.dataset.view; A.sel.clear(); renderAdmin(); });
@@ -375,6 +388,15 @@ function panelList(){
     const n = A.sel.size; A.sel.clear(); saveA(); renderAdmin();
     toast(to === '-' ? `בוטל שיוך ל-${n}` : `${n} שויכו ל${coordById(to).n}`);
   };
+  $('#panel').querySelectorAll('[data-map]').forEach(sel => sel.onchange = () => {
+    const x = A.cands.find(c => c.id === sel.dataset.map); const st = streetKey(x.c);
+    if (!sel.value || !st) return;
+    if (!confirm(`לשמור את "${st}" כ${sel.value}? כל מועמד מהרחוב הזה ישויך לשם אוטומטית.`)) { sel.value = ''; return; }
+    (A.areas[sel.value] = A.areas[sel.value] || []).push(st);
+    const n = autoAssign(); saveA(); renderAdmin();
+    toast(`נשמר במיפוי${n ? ` · ${n} שויכו` : ' · אין אחראי לשכונה הזו'}`);
+  });
+  const ab = $('#autoBtn'); if (ab) ab.onclick = () => { const n = autoAssign(); saveA(); renderAdmin(); toast(n ? `${n} שויכו אוטומטית` : 'אין מה לשייך – הגדר שכונות לאחראים'); };
   const clr = $('#clearAll');
   if (clr) clr.onclick = () => { if (confirm('למחוק את כל המועמדים?')) { A.cands = []; A.sel.clear(); saveA(); renderAdmin(); } };
 }
@@ -399,6 +421,11 @@ function panelCoords(){
           <input class="nm" data-f="r" data-id="${c.id}" value="${esc(c.r)}">
           <span class="mute">${A.cands.filter(x => x.a === c.id).length} מועמדים</span>
           <button class="danger auto" data-del="${c.id}">מחק</button>
+          <div style="flex-basis:100%;display:flex;gap:10px;flex-wrap:wrap" class="mute">שכונות:
+            ${AREA_NAMES.map(a => { const own = A.coords.find(o => o.id !== c.id && (o.z || []).includes(a));
+              return `<label title="${own ? 'משויך ל' + esc(own.n) : ''}"><input type="checkbox" style="width:auto" data-zc="${c.id}" value="${a}" ${(c.z || []).includes(a) ? 'checked' : ''} ${own ? 'disabled' : ''}> ${a}${own ? ' (' + esc(own.n) + ')' : ''}</label>`; }).join('')}
+            <label><input type="radio" name="fb" style="width:auto" data-fb="${c.id}" ${c.fb ? 'checked' : ''}> מקבל מועמדים בלי כתובת</label>
+          </div>
         </div>`).join('') : '<div class="empty">אין אחראים עדיין</div>'}
     </div>`;
   $('#cAdd').onclick = () => {
@@ -410,6 +437,11 @@ function panelCoords(){
     const c = coordById(inp.dataset.id); const f = inp.dataset.f;
     c[f] = f === 'p' ? normPhone(inp.value) : inp.value.trim(); saveA(); toast('נשמר');
   });
+  $('#panel').querySelectorAll('[data-zc]').forEach(cb => cb.onchange = () => {
+    const c = coordById(cb.dataset.zc); c.z = (c.z || []).filter(a => a !== cb.value); if (cb.checked) c.z.push(cb.value);
+    saveA(); renderAdmin(); toast('נשמר');
+  });
+  $('#panel').querySelectorAll('[data-fb]').forEach(r => r.onchange = () => { A.coords.forEach(c => c.fb = c.id === r.dataset.fb); saveA(); renderAdmin(); toast('נשמר'); });
   $('#panel').querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
     if (!confirm('למחוק את האחראי? המועמדים שלו יחזרו ל"לא משויך".')) return;
     A.coords = A.coords.filter(c => c.id !== b.dataset.del);
@@ -457,18 +489,16 @@ function panelAreas(){
   $('#panel').innerHTML = `
     <div class="card">
       <h2>שיוך רחובות לאזורים</h2>
-      <div class="mute">רחוב אחד בכל שורה. האזור משמש לשם איש הקשר: <b>ישראל ישראלי, (בית שמש, רמה א')</b>. זו טיוטה ראשונית – כדאי לעבור ולתקן. כתובת שכתוב בה "רמה ג" או "רמת אברהם" מזוהה גם בלי רחוב.</div>
+      <div class="mute">רחוב אחד בכל שורה. האזור משמש לשם איש הקשר: <b>ישראל ישראלי, (בית שמש, רמה א')</b>. הרשימה מתמלאת כשבוחרים שכונה לכתובת שלא זוהתה, ואפשר גם לערוך כאן ידנית. כתובת שכתוב בה "רמה ג" או "רמת אברהם" מזוהה גם בלי רחוב.</div>
       ${unknown.length ? `<div style="margin-top:8px"><span class="chip warn">כתובות שלא זוהו (${unknown.length})</span> <span class="mute">${unknown.slice(0, 30).map(c => esc(c.c)).join(' · ')}</span></div>` : ''}
       <div class="row" style="margin-top:10px;align-items:flex-start">
         ${AREA_NAMES.map(a => `<div style="min-width:150px"><b>${esc(a)}</b> <span class="mute">(${(A.areas[a] || []).length})</span>
           <textarea data-area="${esc(a)}" style="min-height:260px;margin-top:4px">${esc((A.areas[a] || []).join('\n'))}</textarea></div>`).join('')}
       </div>
-      <button class="danger" id="areasReset" style="margin-top:8px">החזר לטיוטה המקורית</button>
     </div>`;
   $('#panel').querySelectorAll('[data-area]').forEach(ta => ta.onchange = () => {
-    A.areas[ta.dataset.area] = ta.value.split('\n').map(x => x.trim()).filter(Boolean); saveA(); renderAdmin(); toast('נשמר');
+    A.areas[ta.dataset.area] = ta.value.split('\n').map(x => x.trim()).filter(Boolean); autoAssign(); saveA(); renderAdmin(); toast('נשמר');
   });
-  $('#areasReset').onclick = () => { if (confirm('למחוק את התיקונים ולחזור לטיוטה?')) { A.areas = DEFAULT_AREAS; saveA(); renderAdmin(); } };
 }
 
 // טלפון נשמר בקישור בלי 972 כדי לקצר
