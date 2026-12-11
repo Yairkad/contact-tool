@@ -163,24 +163,11 @@ function areaOf(addr, areas){
 // שם הרחוב בלי מספר ובלי "בית שמש" – כך הוא נשמר במיפוי
 const streetKey = addr => normAddr(addr).replace(/ בית שמש /g, ' ').trim();
 const contactName = (x, area) => `${x.f} ${x.l}`.trim() + `, (בית שמש${area ? ', ' + area : ''})`;
-const vEsc = s => String(s).replace(/([\\,;])/g, '\\$1');
-function vcard(x, area){
+// העתקת שורת השם לאיש קשר (בוואטסאפ: שמור איש קשר ← מדביקים בשם)
+async function copyContactName(x, area){
   const name = contactName(x, area);
-  return ['BEGIN:VCARD', 'VERSION:3.0', `N:${vEsc(name)};;;;`, `FN:${vEsc(name)}`, `TEL;TYPE=CELL:+${normPhone(x.p)}`, 'END:VCARD', ''].join('\r\n');
-}
-// שיתוף כרטיס איש קשר (בטלפון נפתח תפריט השיתוף → וואטסאפ → הקבוצה). במחשב: הורדת הקובץ.
-async function shareContact(x, area){
-  const name = contactName(x, area);
-  const file = new File([vcard(x, area)], `${x.f} ${x.l}`.trim() + '.vcf', { type: 'text/vcard' });
-  // אנדרואיד (כרום) לא מאפשר לשתף קובץ vcf – אז מורידים אותו, ופתיחתו שומרת את איש הקשר בטלפון
-  if (navigator.canShare && navigator.canShare({ files: [file] })){
-    try { await navigator.share({ files: [file] }); return; }
-    catch (e) { if (e.name === 'AbortError') return; }
-  }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([vcard(x, area)], { type: 'text/x-vcard' })); a.download = file.name; a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-  try { await navigator.clipboard.writeText(name); } catch {}
-  toast('כרטיס איש הקשר ירד – פתח אותו כדי לשמור. אחר כך בוואטסאפ: 📎 ← איש קשר', 6000);
+  try { await navigator.clipboard.writeText(name); toast('הועתק – בוואטסאפ: שמור איש קשר והדבק בשם', 4000); }
+  catch { prompt('העתק את השם:', name); }
 }
 const waLink = (phone, text) => `https://wa.me/${normPhone(phone)}?text=${encodeURIComponent(text)}`;
 
@@ -712,8 +699,9 @@ function renderCoord(){
         </div>
         ${(x.s === 'pend' || x.s === 'ok') ? `<div class="share">
           <select data-area="${x.id}" title="שכונה">${x.z ? '' : '<option value="">בחר שכונה…</option>'}${AREA_NAMES.map(a => `<option ${x.z===a?'selected':''}>${a}</option>`).join('')}</select>
-          <button class="wa" data-share="${x.id}">👤 שתף איש קשר</button>
-        </div>` : ''}
+          <button class="wa" data-share="${x.id}">📋 העתק שם</button>
+        </div>
+        ${x.z ? `<div class="mute" style="margin-top:4px">${esc(contactName(x, x.z))}</div>` : ''}` : ''}
       </div>`).join('') : `<div class="empty">${C.filter === 'all' && list.length ? 'כל הכבוד, אין ממתינים 🎉' : 'אין מועמדים בסינון הזה'}</div>`}`;
   $('#app').querySelectorAll('[data-flt]').forEach(b => b.onclick = () => { C.filter = b.dataset.flt; renderCoord(); });
   $('#app').querySelectorAll('[data-st]').forEach(s => s.onchange = () => {
@@ -726,8 +714,8 @@ function renderCoord(){
   $('#app').querySelectorAll('[data-area]').forEach(s => s.onchange = () => { setSt(s.dataset.area, { z: s.value }); renderCoord(); });
   $('#app').querySelectorAll('[data-share]').forEach(b => b.onclick = () => {
     const x = list.find(y => y.id === b.dataset.share);
-    if (!x.z) { toast('בחר אזור קודם'); return $(`[data-area="${x.id}"]`)?.focus(); }
-    shareContact(x, x.z);
+    if (!x.z) { toast('בחר שכונה קודם'); return $(`[data-area="${x.id}"]`)?.focus(); }
+    copyContactName(x, x.z);
   });
   const rf = $('#refresh');
   if (rf) rf.onclick = async () => {
