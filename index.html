@@ -224,7 +224,7 @@ const ST_LABEL = Object.fromEntries(STATUSES);
 const statusLabel = s => ST_LABEL[s] || ST_LABEL.s0;
 const statusKey = 'ct_st2'; // { phone: { s, n: פירוט ל"אחר", m: ההודעה האחרונה שנשלחה } }
 const getStatuses = () => load(statusKey, {});
-function getSt(id){ const r = getStatuses()[id] || {}; return { s: ST_LABEL[r.s] ? r.s : 's0', n: r.n || '', m: r.m || 0, z: r.z || '' }; }
+function getSt(id){ const r = getStatuses()[id] || {}; return { s: ST_LABEL[r.s] ? r.s : 's0', n: r.n || '', m: r.m || 0, z: r.z || '', g: !!r.g }; }
 function setSt(id, patch){ const all = getStatuses(); all[id] = { ...getSt(id), ...patch }; save(statusKey, all); }
 
 /* ===================== שליחה ===================== */
@@ -701,7 +701,10 @@ function renderCoord(){
           <select data-area="${x.id}" title="שכונה">${x.z ? '' : '<option value="">בחר שכונה…</option>'}${AREA_NAMES.map(a => `<option ${x.z===a?'selected':''}>${a}</option>`).join('')}</select>
           <button class="wa" data-share="${x.id}">📋 העתק שם</button>
         </div>
-        ${x.z ? `<div class="mute" style="margin-top:4px">${esc(contactName(x, x.z))}</div>` : ''}` : ''}
+        <div class="row" style="margin-top:6px">
+          <span class="mute">${x.z ? esc(contactName(x, x.z)) : ''}</span>
+          <label class="auto ${x.g ? '' : 'mute'}" style="display:inline-flex;gap:5px;align-items:center;font-size:13px"><input type="checkbox" data-grp="${x.id}" ${x.g ? 'checked' : ''} style="width:auto"> ${x.g ? '✅ ' : ''}נשלח לקבוצה</label>
+        </div>` : ''}
       </div>`).join('') : `<div class="empty">${C.filter === 'all' && list.length ? 'כל הכבוד, אין ממתינים 🎉' : 'אין מועמדים בסינון הזה'}</div>`}`;
   $('#app').querySelectorAll('[data-flt]').forEach(b => b.onclick = () => { C.filter = b.dataset.flt; renderCoord(); });
   $('#app').querySelectorAll('[data-st]').forEach(s => s.onchange = () => {
@@ -712,6 +715,7 @@ function renderCoord(){
   });
   $('#app').querySelectorAll('[data-note]').forEach(inp => inp.onchange = () => { setSt(inp.dataset.note, { n: inp.value.trim() }); toast('נשמר'); });
   $('#app').querySelectorAll('[data-area]').forEach(s => s.onchange = () => { setSt(s.dataset.area, { z: s.value }); renderCoord(); });
+  $('#app').querySelectorAll('[data-grp]').forEach(cb => cb.onchange = () => { setSt(cb.dataset.grp, { g: cb.checked }); renderCoord(); });
   $('#app').querySelectorAll('[data-share]').forEach(b => b.onclick = () => {
     const x = list.find(y => y.id === b.dataset.share);
     if (!x.z) { toast('בחר שכונה קודם'); return $(`[data-area="${x.id}"]`)?.focus(); }
@@ -725,7 +729,7 @@ function renderCoord(){
     renderCoord();
   };
   $('#summary').onclick = () => {
-    const lines = list.filter(x => x.s !== 's0').map(x => `${x.f} ${x.l}`.trim() + ' – ' + statusLabel(x.s) + (x.s === 'oth' && x.n ? `: ${x.n}` : ''));
+    const lines = list.filter(x => x.s !== 's0').map(x => `${x.f} ${x.l}`.trim() + ' – ' + statusLabel(x.s) + (x.s === 'oth' && x.n ? `: ${x.n}` : '') + (x.g ? ' · איש קשר נשלח לקבוצה' : ''));
     if (!lines.length) return toast('עוד לא סומן אף מועמד');
     const left = counts.s0 || 0;
     const text = `סיכום פנייה – ${c.n}\n\n${lines.join('\n')}${left ? `\n\nעוד לא טופלו: ${left}` : ''}`;
