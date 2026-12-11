@@ -65,6 +65,35 @@
   .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#17324d;color:#fff;padding:9px 16px;border-radius:9px;opacity:0;transition:.25s;pointer-events:none;z-index:50}
   .toast.on{opacity:1}
   .empty{text-align:center;color:var(--mute);padding:24px}
+  .tabs.top{flex-wrap:nowrap;overflow-x:auto;gap:4px;margin:0 -14px 12px;padding:0 14px;scrollbar-width:none}
+  .tabs.top button{flex:1 0 auto;min-width:0;padding:8px 10px;font-size:14px;flex-direction:column;gap:2px;border-radius:10px}
+  .tabs.top button .ic{font-size:18px;line-height:1}
+  .upl{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .upl input[type=file]{display:none}
+  .cand{display:flex;gap:10px;align-items:flex-start;padding:10px 2px;border-bottom:1px solid var(--line)}
+  .cand:last-child{border-bottom:0}
+  .cand>input{width:auto;margin-top:4px}
+  .cand .bd{flex:1;min-width:0}
+  .cand .l1{display:flex;justify-content:space-between;gap:8px;align-items:center}
+  .cand .nm{font-weight:600}
+  .cand .l2{color:var(--mute);font-size:13px;margin-top:2px}
+  .cand select{width:auto;padding:4px 8px;font-size:13px}
+  .nowrap{white-space:nowrap}
+  .cc{border:1px solid var(--line);border-radius:10px;margin-bottom:8px}
+  .cc summary{list-style:none;cursor:pointer;padding:10px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .cc summary::-webkit-details-marker{display:none}
+  .cc summary .who{flex:1;min-width:140px}
+  .cc .ed{padding:0 12px 12px;display:grid;gap:8px}
+  .areas{display:flex;flex-wrap:wrap;gap:6px}
+  .areas label{border:1px solid var(--line);border-radius:99px;padding:4px 10px;font-size:13px;display:inline-flex;gap:4px;align-items:center;cursor:pointer}
+  .areas label:has(input:checked){background:#e3eeff;border-color:#9dbcf5;color:#1f4fa8}
+  .areas label:has(input:disabled){opacity:.45;cursor:default}
+  .areas input{display:none}
+  .chip.area{background:#e3eeff;color:#1f4fa8}
+  .person .actions>*{min-width:80px}
+  .share{display:flex;gap:6px;margin-top:8px}
+  .share select{flex:1}
+  .share button{flex:0 0 auto}
 </style>
 </head>
 <body>
@@ -115,6 +144,43 @@ function varsFor(cand, coord){
   };
 }
 const VAR_NAMES = ['שם_פרטי','שם_משפחה','שם_מלא','כתובת','שם_אחראי','טלפון_אחראי','תפקיד_אחראי'];
+/* ===================== אזורים ושמירת איש קשר ===================== */
+// מיפוי רחוב → שכונה. מתמלא מהמסך של המנהל (בחירת שכונה לכתובת שלא זוהתה)
+const DEFAULT_AREAS = {"רמה א'": ["נהר הדן", "נחל דולב", "נחל יעלה", "נחל מאור", "נחל מטע", "נחל קטלב", "נחל רזיאל", "נחל שמשון", "נחל תמנע", "נחל אלכסנדר", "נחל אל-על", "נהר הירדן", "נחל אוריה", "נחל איילון", "נחל גילה", "נחל לוז", "נחל לכיש", "נחל מיכה", "נחל נחשון", "נחל נועם", "נחל הקישון", "נהר הירקון", "נחל רמות", "נחל שורק", "נחל שחם", "נחל תמר", "אחיה השילוני", "חגי הנביא", "יונה בן אמיתי", "נחום הנביא", "נחל שניר", "נחל זויתן", "נחל זוהר", "נחל חבר", "נחל עין גדי", "נחל ערוגות", "שביל הגיחון", "נחל רפאים", "נחל הבשור", "נחל רביבים", "נחל אכזיב", "נחל משמר", "נחל ניצנים", "חצרות ערבי הנחל", "נחל סנסן", "שביל הנחש", "נריה הנביא", "נחל צאלים", "נחל פולג", "נחל קדרון", "נחל פרת", "נחל נובע"], "רמה ב'": [], "רמה ג'": [], "רמה ד'": ["רב ששת", "רב אבהו", "האמוראים", "רבינא", "רב תנחומא", "רב פפא", "רב זביד", "רב אמי", "רב אשי", "אביי", "רב עולא", "רב אמימר", "רב זירא", "רבא", "רב חנן", "רב שילא", "ריש לקיש", "רב מנשיא", "רב המנונא", "מר עוקבא", "נהרדעא", "תלמוד בבלי", "רב כהנא", "מערבא", "פומפדיתא", "תלמוד ירושלמי", "רב אבדימי", "רב עמרם", "רב מרי", "סורא", "בר קפרא", "רבי ברכיה", "רבי חנינא", "רבי יצחק נפחא", "מר זוטרא", "רב חסדא", "רבי חזקיה", "רב חלקיה בר טובי", "מר ינוקא", "רב חננאל", "רבי פרדא", "רב משרשיא", "זעירי", "רב ייבא סבא", "אילפא", "רבי חלבו"], "רמה ה'": [], "ותיקה": [], "רמת אברהם": ["הרב ישראל גרוסמן"]};
+const AREA_NAMES = Object.keys(DEFAULT_AREAS);
+const normAddr = s => ' ' + String(s ?? '').replace(/["'״׳`]/g, '').replace(/(^|\s)(רח|רחוב|שד|שדרות|סמ|סמטת)(?=[\s.])/g, ' ').replace(/[\d,.\-\/()]+/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+// מחזיר אזור לפי הכתובת, או '' אם לא זוהה
+function areaOf(addr, areas){
+  const a = normAddr(addr);
+  const nb = a.match(/ (?:רמה|רמת בית שמש|רבש) ([אבגדה]) /);
+  if (nb) return `רמה ${nb[1]}'`;
+  if (a.includes(' רמת אברהם ')) return 'רמת אברהם';
+  let best = '', len = 0;
+  for (const [area, streets] of Object.entries(areas))
+    for (const st of streets){ const n = normAddr(st); if (n.length > len && a.includes(n)) { best = area; len = n.length; } }
+  return best;
+}
+// שם הרחוב בלי מספר ובלי "בית שמש" – כך הוא נשמר במיפוי
+const streetKey = addr => normAddr(addr).replace(/ בית שמש /g, ' ').trim();
+const contactName = (x, area) => `${x.f} ${x.l}`.trim() + `, (בית שמש${area ? ', ' + area : ''})`;
+const vEsc = s => String(s).replace(/([\\,;])/g, '\\$1');
+function vcard(x, area){
+  const name = contactName(x, area);
+  return ['BEGIN:VCARD', 'VERSION:3.0', `N:${vEsc(name)};;;;`, `FN:${vEsc(name)}`, `TEL;TYPE=CELL:+${normPhone(x.p)}`, 'END:VCARD', ''].join('\r\n');
+}
+// שיתוף כרטיס איש קשר (בטלפון נפתח תפריט השיתוף → וואטסאפ → הקבוצה). במחשב: הורדת הקובץ.
+async function shareContact(x, area){
+  const name = contactName(x, area);
+  const file = new File([vcard(x, area)], `${x.f} ${x.l}`.trim() + '.vcf', { type: 'text/vcard' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })){
+    try { await navigator.share({ files: [file] }); } catch (e) { if (e.name !== 'AbortError') toast('השיתוף נכשל'); }
+    return;
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  try { await navigator.clipboard.writeText(name); } catch {}
+  toast('הקובץ ירד והשם הועתק');
+}
 const waLink = (phone, text) => `https://wa.me/${normPhone(phone)}?text=${encodeURIComponent(text)}`;
 
 /* ===== דחיסה לקישור: JSON → deflate → base64url ===== */
@@ -170,7 +236,7 @@ const ST_LABEL = Object.fromEntries(STATUSES);
 const statusLabel = s => ST_LABEL[s] || ST_LABEL.s0;
 const statusKey = 'ct_st2'; // { phone: { s, n: פירוט ל"אחר", m: ההודעה האחרונה שנשלחה } }
 const getStatuses = () => load(statusKey, {});
-function getSt(id){ const r = getStatuses()[id] || {}; return { s: ST_LABEL[r.s] ? r.s : 's0', n: r.n || '', m: r.m || 0 }; }
+function getSt(id){ const r = getStatuses()[id] || {}; return { s: ST_LABEL[r.s] ? r.s : 's0', n: r.n || '', m: r.m || 0, z: r.z || '' }; }
 function setSt(id, patch){ const all = getStatuses(); all[id] = { ...getSt(id), ...patch }; save(statusKey, all); }
 
 /* ===================== שליחה ===================== */
@@ -258,21 +324,32 @@ const A = {
   coords: load('ct_coords', []),
   tpls: load('ct_tpls', DEFAULT_TPLS),
   cands: load('ct_cands', []),
+  areas: load('ct_areas2', DEFAULT_AREAS),
   sent: load('ct_sent', {}), // coordId → חתימת הרשימה שנשלחה אחרונה
   tab: 'list', sel: new Set(), view: 'pending', fCoord: ''
 };
-const saveA = () => { save('ct_coords', A.coords); save('ct_tpls', A.tpls); save('ct_cands', A.cands); save('ct_sent', A.sent); };
+const saveA = () => { save('ct_coords', A.coords); save('ct_tpls', A.tpls); save('ct_cands', A.cands); save('ct_sent', A.sent); save('ct_areas2', A.areas); };
 const coordById = id => A.coords.find(c => c.id === id);
+// שיוך אוטומטי של מי שעוד לא משויך: לפי שכונה, ומי שאין לו כתובת – לאחראי שמסומן "בלי כתובת"
+function autoAssign(){
+  const fb = A.coords.find(c => c.fb); let n = 0;
+  for (const x of A.cands){
+    if (x.a) continue;
+    const to = !x.c.trim() ? fb : (z => z && A.coords.find(c => (c.z || []).includes(z)))(areaOf(x.c, A.areas));
+    if (to){ x.a = to.id; n++; }
+  }
+  return n;
+}
 
 function renderAdmin(){
   $('#hTitle').textContent = 'פנייה למועמדים';
   $('#hSub').textContent = 'מסך מנהל';
-  const tabs = [['list','מועמדים ושיוך'],['coords','אחראים'],['tpls','נוסחי הודעות'],['links','קישורים לאחראים']];
+  const tabs = [['list','👥','מועמדים'],['coords','🙋','אחראים'],['tpls','✉️','נוסחים'],['areas','📍','שכונות'],['links','🔗','קישורים']];
   $('#app').innerHTML = `
-    <div class="tabs">${tabs.map(([k,v]) => `<button data-tab="${k}" class="${A.tab===k?'on':''}">${v}</button>`).join('')}</div>
+    <div class="tabs top">${tabs.map(([k,ic,v]) => `<button data-tab="${k}" class="${A.tab===k?'on':''}"><span class="ic">${ic}</span>${v}</button>`).join('')}</div>
     <section class="panel on" id="panel"></section>`;
   $('#app').querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { A.tab = b.dataset.tab; renderAdmin(); });
-  ({ list: panelList, coords: panelCoords, tpls: panelTpls, links: panelLinks })[A.tab]();
+  ({ list: panelList, coords: panelCoords, tpls: panelTpls, areas: panelAreas, links: panelLinks })[A.tab]();
 }
 
 function panelList(){
@@ -283,12 +360,11 @@ function panelList(){
   const rows = A.cands.filter(c => pend ? !c.a : (c.a && (!A.fCoord || c.a === A.fCoord)));
   $('#panel').innerHTML = `
     <div class="card">
-      <h2>העלאת רשימה</h2>
-      <div class="row">
-        <input type="file" id="file" accept=".csv,.xlsx,.xls">
-        <label class="auto mute"><input type="checkbox" id="merge" checked style="width:auto"> מיזוג עם הרשימה הקיימת (שומר שיוכים)</label>
+      <div class="upl">
+        <label class="btn pri" style="background:var(--pri);color:#fff;border-color:var(--pri)">📤 העלה רשימה<input type="file" id="file" accept=".csv,.xlsx,.xls"></label>
+        <label class="mute"><input type="checkbox" id="merge" checked style="width:auto"> מיזוג עם הקיימת</label>
       </div>
-      <div class="mute" style="margin-top:6px">נשמרים רק שם, טלפון, כתובת ותאריך. ת"ז, מייל ויישוב לא נשמרים.</div>
+      <div class="mute" style="margin-top:6px">CSV או Excel. נשמרים רק שם, טלפון, כתובת ותאריך.</div>
     </div>
     <div class="card">
       <div class="tabs">
@@ -302,14 +378,17 @@ function panelList(){
         <select id="assignTo"><option value="">— ${pend ? 'בחר אחראי לשיוך' : 'העבר לאחראי אחר / בטל שיוך'} —</option>${A.coords.map(c => `<option value="${c.id}">${esc(c.n)}</option>`).join('')}${pend ? '' : '<option value="-">ביטול שיוך (חזרה לממתינים)</option>'}</select>
         <button class="pri auto" id="assignBtn">${pend ? 'שייך' : 'עדכן'} מסומנים (<span id="selCount">${A.sel.size}</span>)</button>
       </div>
+      ${pend && unassigned ? '<div class="row" style="margin-bottom:8px"><button class="auto" id="autoBtn">⚡ שייך אוטומטית לפי שכונה</button><span class="mute">כתובת שלא זוהתה: בוחרים שכונה ליד השם, והיא נשמרת לפעם הבאה</span></div>' : ''}
       ${A.coords.length ? '' : '<div class="mute" style="margin-bottom:8px">כדי לשייך מועמדים, קודם הוסף אחראים בלשונית "אחראים".</div>'}
-      ${rows.length ? `<div class="tbl-wrap"><table>
-        <thead><tr><th style="width:34px"><input type="checkbox" id="selAll" style="width:auto"></th><th>שם</th><th>כתובת</th><th>טלפון</th><th>נוצר</th><th>אחראי</th></tr></thead>
-        <tbody>${rows.map(c => `<tr>
-          <td><input type="checkbox" data-sel="${c.id}" ${A.sel.has(c.id)?'checked':''} style="width:auto"></td>
-          <td>${esc(c.f)} ${esc(c.l)}</td><td>${esc(c.c)}</td><td dir="ltr" style="text-align:right">${fmtPhone(c.p)}</td><td>${esc(c.d)}</td>
-          <td>${c.a && coordById(c.a) ? `<span class="chip">${esc(coordById(c.a).n)}</span>` : '<span class="mute">—</span>'}</td></tr>`).join('')}
-        </tbody></table></div>` : `<div class="empty">${!A.cands.length ? 'עדיין לא הועלתה רשימה' : pend ? 'כולם משויכים 👍' : 'אין משויכים בסינון הזה'}</div>`}
+      ${rows.length ? `<label class="mute" style="display:flex;gap:6px;align-items:center;padding:0 2px 4px"><input type="checkbox" id="selAll" style="width:auto"> סמן הכל (${rows.length})</label>
+        <div class="tbl-wrap" style="padding:0 10px">${rows.map(c => `<div class="cand">
+          <input type="checkbox" data-sel="${c.id}" ${A.sel.has(c.id)?'checked':''}>
+          <div class="bd">
+            <div class="l1"><span class="nm">${esc(c.f)} ${esc(c.l)}</span>
+              ${(z => z ? `<span class="chip area">${esc(z)}</span>` : !c.c.trim() ? '<span class="chip">אין כתובת</span>' : `<select data-map="${c.id}"><option value="">שכונה?</option>${AREA_NAMES.map(a => `<option>${a}</option>`).join('')}</select>`)(areaOf(c.c, A.areas))}</div>
+            <div class="l2">${c.c ? esc(c.c) + ' · ' : ''}<span class="nowrap" dir="ltr">${fmtPhone(c.p)}</span>${c.d ? ' · ' + esc(c.d) : ''}${c.a && coordById(c.a) ? ' · <b>' + esc(coordById(c.a).n) + '</b>' : ''}</div>
+          </div></div>`).join('')}
+        </div>` : `<div class="empty">${!A.cands.length ? 'עדיין לא הועלתה רשימה' : pend ? 'כולם משויכים 👍' : 'אין משויכים בסינון הזה'}</div>`}
       ${A.cands.length ? '<div style="margin-top:10px"><button class="danger" id="clearAll">מחק את כל הרשימה</button></div>' : ''}
     </div>`;
 
@@ -322,7 +401,7 @@ function panelList(){
         list.forEach(c => { const o = old.get(c.id); if (o) c.a = o.a; old.set(c.id, c); });
         A.cands = [...old.values()];
       } else A.cands = list;
-      A.sel.clear(); saveA(); renderAdmin(); toast(`נטענו ${list.length} מועמדים`);
+      const n = autoAssign(); A.sel.clear(); saveA(); renderAdmin(); toast(`נטענו ${list.length} מועמדים · ${n} שויכו אוטומטית`);
     } catch (err) { alert(err.message); }
   };
   $('#panel').querySelectorAll('[data-view]').forEach(b => b.onclick = () => { A.view = b.dataset.view; A.sel.clear(); renderAdmin(); });
@@ -339,6 +418,15 @@ function panelList(){
     const n = A.sel.size; A.sel.clear(); saveA(); renderAdmin();
     toast(to === '-' ? `בוטל שיוך ל-${n}` : `${n} שויכו ל${coordById(to).n}`);
   };
+  $('#panel').querySelectorAll('[data-map]').forEach(sel => sel.onchange = () => {
+    const x = A.cands.find(c => c.id === sel.dataset.map); const st = streetKey(x.c);
+    if (!sel.value || !st) return;
+    if (!confirm(`לשמור את "${st}" כ${sel.value}? כל מועמד מהרחוב הזה ישויך לשם אוטומטית.`)) { sel.value = ''; return; }
+    (A.areas[sel.value] = A.areas[sel.value] || []).push(st);
+    const n = autoAssign(); saveA(); renderAdmin();
+    toast(`נשמר במיפוי${n ? ` · ${n} שויכו` : ' · אין אחראי לשכונה הזו'}`);
+  });
+  const ab = $('#autoBtn'); if (ab) ab.onclick = () => { const n = autoAssign(); saveA(); renderAdmin(); toast(n ? `${n} שויכו אוטומטית` : 'אין מה לשייך – הגדר שכונות לאחראים'); };
   const clr = $('#clearAll');
   if (clr) clr.onclick = () => { if (confirm('למחוק את כל המועמדים?')) { A.cands = []; A.sel.clear(); saveA(); renderAdmin(); } };
 }
@@ -357,13 +445,22 @@ function panelCoords(){
     <div class="card">
       <h2>אחראים (${A.coords.length})</h2>
       ${A.coords.length ? A.coords.map(c => `
-        <div class="coord-item">
-          <input class="nm" data-f="n" data-id="${c.id}" value="${esc(c.n)}">
-          <input style="flex:0 0 130px" data-f="p" data-id="${c.id}" value="${esc(localPhone(c.p))}" inputmode="tel">
-          <input class="nm" data-f="r" data-id="${c.id}" value="${esc(c.r)}">
-          <span class="mute">${A.cands.filter(x => x.a === c.id).length} מועמדים</span>
-          <button class="danger auto" data-del="${c.id}">מחק</button>
-        </div>`).join('') : '<div class="empty">אין אחראים עדיין</div>'}
+        <details class="cc" data-cc="${c.id}" ${A.openCoord === c.id ? 'open' : ''}>
+          <summary>
+            <div class="who"><b>${esc(c.n)}</b> <span class="mute">${esc(c.r)}</span><div class="mute"><span dir="ltr">${fmtPhone(c.p)}</span> · ${A.cands.filter(x => x.a === c.id).length} מועמדים</div></div>
+            ${(c.z || []).map(a => `<span class="chip area">${esc(a)}</span>`).join('')}${c.fb ? '<span class="chip warn">בלי כתובת</span>' : ''}${(c.z || []).length || c.fb ? '' : '<span class="chip warn">אין שכונה</span>'}
+            <span class="mute">✏️</span>
+          </summary>
+          <div class="ed">
+            <div class="row"><input data-f="n" data-id="${c.id}" value="${esc(c.n)}" placeholder="שם"><input data-f="p" data-id="${c.id}" value="${esc(localPhone(c.p))}" inputmode="tel" placeholder="טלפון"></div>
+            <input data-f="r" data-id="${c.id}" value="${esc(c.r)}" placeholder="תפקיד">
+            <div class="mute">שכונות:</div>
+            <div class="areas">${AREA_NAMES.map(a => { const own = A.coords.find(o => o.id !== c.id && (o.z || []).includes(a));
+              return `<label title="${own ? 'משויך ל' + esc(own.n) : ''}"><input type="checkbox" data-zc="${c.id}" value="${a}" ${(c.z || []).includes(a) ? 'checked' : ''} ${own ? 'disabled' : ''}>${a}${own ? ' · ' + esc(own.n) : ''}</label>`; }).join('')}</div>
+            <label class="mute"><input type="radio" name="fb" style="width:auto" data-fb="${c.id}" ${c.fb ? 'checked' : ''}> מקבל מועמדים בלי כתובת</label>
+            <div><button class="danger" data-del="${c.id}">מחק אחראי</button></div>
+          </div>
+        </details>`).join('') : '<div class="empty">אין אחראים עדיין</div>'}
     </div>`;
   $('#cAdd').onclick = () => {
     const n = $('#cN').value.trim(); if (!n) return toast('חסר שם');
@@ -374,6 +471,12 @@ function panelCoords(){
     const c = coordById(inp.dataset.id); const f = inp.dataset.f;
     c[f] = f === 'p' ? normPhone(inp.value) : inp.value.trim(); saveA(); toast('נשמר');
   });
+  $('#panel').querySelectorAll('[data-cc]').forEach(d => d.ontoggle = () => { if (d.open) A.openCoord = d.dataset.cc; else if (A.openCoord === d.dataset.cc) A.openCoord = ''; });
+  $('#panel').querySelectorAll('[data-zc]').forEach(cb => cb.onchange = () => {
+    const c = coordById(cb.dataset.zc); c.z = (c.z || []).filter(a => a !== cb.value); if (cb.checked) c.z.push(cb.value);
+    saveA(); renderAdmin(); toast('נשמר');
+  });
+  $('#panel').querySelectorAll('[data-fb]').forEach(r => r.onchange = () => { A.coords.forEach(c => c.fb = c.id === r.dataset.fb); saveA(); renderAdmin(); toast('נשמר'); });
   $('#panel').querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
     if (!confirm('למחוק את האחראי? המועמדים שלו יחזרו ל"לא משויך".')) return;
     A.coords = A.coords.filter(c => c.id !== b.dataset.del);
@@ -416,10 +519,27 @@ function panelTpls(){
   $('#tAdd').onclick = () => { A.tpls.push({ id: uid(), title: `הודעה ${A.tpls.length + 1}`, text: 'שלום {שם_פרטי}, ' }); saveA(); renderAdmin(); };
 }
 
+function panelAreas(){
+  const unknown = A.cands.filter(c => c.c && !areaOf(c.c, A.areas));
+  $('#panel').innerHTML = `
+    <div class="card">
+      <h2>שיוך רחובות לאזורים</h2>
+      <div class="mute">רחוב אחד בכל שורה. האזור משמש לשם איש הקשר: <b>ישראל ישראלי, (בית שמש, רמה א')</b>. הרשימה מתמלאת כשבוחרים שכונה לכתובת שלא זוהתה, ואפשר גם לערוך כאן ידנית. כתובת שכתוב בה "רמה ג" או "רמת אברהם" מזוהה גם בלי רחוב.</div>
+      ${unknown.length ? `<div style="margin-top:8px"><span class="chip warn">כתובות שלא זוהו (${unknown.length})</span> <span class="mute">${unknown.slice(0, 30).map(c => esc(c.c)).join(' · ')}</span></div>` : ''}
+      <div class="row" style="margin-top:10px;align-items:flex-start">
+        ${AREA_NAMES.map(a => `<div style="min-width:150px"><b>${esc(a)}</b> <span class="mute">(${(A.areas[a] || []).length})</span>
+          <textarea data-area="${esc(a)}" style="min-height:260px;margin-top:4px">${esc((A.areas[a] || []).join('\n'))}</textarea></div>`).join('')}
+      </div>
+    </div>`;
+  $('#panel').querySelectorAll('[data-area]').forEach(ta => ta.onchange = () => {
+    A.areas[ta.dataset.area] = ta.value.split('\n').map(x => x.trim()).filter(Boolean); autoAssign(); saveA(); renderAdmin(); toast('נשמר');
+  });
+}
+
 // טלפון נשמר בקישור בלי 972 כדי לקצר
 const shortPhone = p => normPhone(p).replace(/^972/, '');
 function coordPayload(c){
-  const list = A.cands.filter(x => x.a === c.id).map(x => [x.f, x.l, x.c, shortPhone(x.p), x.d]);
+  const list = A.cands.filter(x => x.a === c.id).map(x => [x.f, x.l, x.c, shortPhone(x.p), x.d, areaOf(x.c, A.areas)]);
   return { v: 2, c: [c.n, shortPhone(c.p), c.r], t: A.tpls.map(t => [t.title, t.text]), l: list };
 }
 const sigOf = c => { const j = JSON.stringify(coordPayload(c)); let h = 0; for (let i = 0; i < j.length; i++) h = (h * 31 + j.charCodeAt(i)) | 0; return String(h); };
@@ -556,7 +676,7 @@ function panelLinks(){
 const C = { data: null, filter: 'all', src: null };
 function renderCoord(){
   const { c, t, l } = C.data;
-  const list = l.map(([f, la, ci, p, d]) => ({ f, l: la, c: ci, p, d, id: normPhone(p), ...getSt(normPhone(p)) }));
+  const list = l.map(([f, la, ci, p, d, z]) => { const st = getSt(normPhone(p)); return { f, l: la, c: ci, p, d, id: normPhone(p), ...st, z: st.z || z || '' }; });
   const counts = list.reduce((m, x) => (m[x.s] = (m[x.s] || 0) + 1, m), {});
   const done = list.filter(x => x.s !== 's0').length;
   const active = list.filter(x => x.s !== 'ok');
@@ -578,17 +698,21 @@ function renderCoord(){
     ${shown.length ? shown.map(x => `
       <div class="person">
         <div class="top">
-          <div><div class="name">${esc(x.f)} ${esc(x.l)}</div><div class="mute">${esc(x.c)}${x.c ? ' · ' : ''}<span dir="ltr">${fmtPhone(x.p)}</span>${x.d ? ' · נרשם ' + esc(x.d) : ''}${x.m ? ' · נשלחה הודעה ' + x.m : ''}</div></div>
+          <div><div class="name">${esc(x.f)} ${esc(x.l)}</div><div class="mute">${esc(x.c)}${x.c ? ' · ' : ''}<span class="nowrap" dir="ltr">${fmtPhone(x.p)}</span>${x.d ? ' · נרשם ' + esc(x.d) : ''}${x.m ? ' · נשלחה הודעה ' + x.m : ''}</div></div>
           <span class="chip s-${x.s}">${statusLabel(x.s)}</span>
         </div>
         <div class="actions">
           ${t.map(([title], i) => `<button class="wa" data-send="${x.id}" data-t="${i}">${esc(title.split('–')[0].trim() || 'הודעה ' + (i+1))}</button>`).join('')}
-          <a class="btn" href="tel:${localPhone(x.p)}">📞 חיוג</a>
+          <a class="btn" href="tel:${localPhone(x.p)}" style="flex:0 0 auto">📞</a>
         </div>
         <div class="row" style="margin-top:8px">
           <select data-st="${x.id}">${STATUSES.map(([k, v]) => `<option value="${k}" ${x.s===k?'selected':''}>${v}</option>`).join('')}</select>
           ${x.s === 'oth' ? `<input data-note="${x.id}" value="${esc(x.n)}" placeholder="פירוט...">` : ''}
         </div>
+        ${(x.s === 'pend' || x.s === 'ok') ? `<div class="share">
+          <select data-area="${x.id}" title="שכונה">${x.z ? '' : '<option value="">בחר שכונה…</option>'}${AREA_NAMES.map(a => `<option ${x.z===a?'selected':''}>${a}</option>`).join('')}</select>
+          <button class="wa" data-share="${x.id}">👤 שתף איש קשר</button>
+        </div>` : ''}
       </div>`).join('') : `<div class="empty">${C.filter === 'all' && list.length ? 'כל הכבוד, אין ממתינים 🎉' : 'אין מועמדים בסינון הזה'}</div>`}`;
   $('#app').querySelectorAll('[data-flt]').forEach(b => b.onclick = () => { C.filter = b.dataset.flt; renderCoord(); });
   $('#app').querySelectorAll('[data-st]').forEach(s => s.onchange = () => {
@@ -598,6 +722,12 @@ function renderCoord(){
     if (s.value === 'oth') $(`[data-note="${s.dataset.st}"]`)?.focus();
   });
   $('#app').querySelectorAll('[data-note]').forEach(inp => inp.onchange = () => { setSt(inp.dataset.note, { n: inp.value.trim() }); toast('נשמר'); });
+  $('#app').querySelectorAll('[data-area]').forEach(s => s.onchange = () => { setSt(s.dataset.area, { z: s.value }); renderCoord(); });
+  $('#app').querySelectorAll('[data-share]').forEach(b => b.onclick = () => {
+    const x = list.find(y => y.id === b.dataset.share);
+    if (!x.z) { toast('בחר אזור קודם'); return $(`[data-area="${x.id}"]`)?.focus(); }
+    shareContact(x, x.z);
+  });
   const rf = $('#refresh');
   if (rf) rf.onclick = async () => {
     rf.disabled = true; rf.textContent = 'מרענן...';
