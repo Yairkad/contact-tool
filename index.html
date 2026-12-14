@@ -238,9 +238,9 @@ const STATUSES = [
 ];
 const ST_LABEL = Object.fromEntries(STATUSES);
 const statusLabel = s => ST_LABEL[s] || ST_LABEL.s0;
-const statusKey = 'ct_st2'; // { phone: { s, n: פירוט ל"אחר", m: ההודעה האחרונה שנשלחה } }
+const statusKey = 'ct_st2'; // { phone: { s, n: פירוט ל"אחר", m: ההודעה האחרונה שנשלחה, w: מספר וואטסאפ אחר } }
 const getStatuses = () => load(statusKey, {});
-function getSt(id){ const r = getStatuses()[id] || {}; return { s: ST_LABEL[r.s] ? r.s : 's0', n: r.n || '', m: r.m || 0, z: r.z || '', g: !!r.g }; }
+function getSt(id){ const r = getStatuses()[id] || {}; return { s: ST_LABEL[r.s] ? r.s : 's0', n: r.n || '', m: r.m || 0, z: r.z || '', g: !!r.g, w: r.w || '' }; }
 function setSt(id, patch){ const all = getStatuses(); all[id] = { ...getSt(id), ...patch }; save(statusKey, all); }
 
 /* ===================== שליחה ===================== */
@@ -329,11 +329,13 @@ const A = {
   tpls: load('ct_tpls', DEFAULT_TPLS),
   cands: load('ct_cands', []),
   areas: loadAreas(),
+  conf: load('ct_conf', []), // מחלוקות שיוך מול עוזרים: [רחוב, שלי, שלו, שם העוזר]
+  ignored: new Set(load('ct_ignore', [])), // רחובות שלא שייכים אלינו (הר טוב וכו')
   sSel: new Set(), sQ: '', sF: 'none',
   sent: load('ct_sent', {}), // coordId → חתימת הרשימה שנשלחה אחרונה
   tab: 'list', sel: new Set(), view: 'pending', fCoord: ''
 };
-const saveA = () => { save('ct_coords', A.coords); save('ct_tpls', A.tpls); save('ct_cands', A.cands); save('ct_sent', A.sent); save('ct_areas2', A.areas); };
+const saveA = () => { save('ct_coords', A.coords); save('ct_tpls', A.tpls); save('ct_cands', A.cands); save('ct_sent', A.sent); save('ct_areas2', A.areas); save('ct_ignore', [...A.ignored]); save('ct_conf', A.conf); };
 const coordById = id => A.coords.find(c => c.id === id);
 // שיוך אוטומטי של מי שעוד לא משויך: לפי שכונה, ומי שאין לו כתובת – לאחראי שמסומן "בלי כתובת"
 function autoAssign(){
@@ -531,24 +533,34 @@ function panelAreas(){
   $('#panel').innerHTML = `
     <div class="card">
       <h2>שיוך רחובות לשכונות</h2>
-      <div class="mute">מסמנים כמה רחובות, בוחרים שכונה ולוחצים "שייך". השכונה נכנסת לשם איש הקשר ולשיוך האוטומטי לאחראים.</div>
+      <div class="mute">מסמנים כמה רחובות, בוחרים שכונה ולוחצים "שייך".${HELP ? ' רחוב שלא שייך לבית שמש או לשכונות שלנו מסמנים "הסתר".' : ' השכונה נכנסת לשם איש הקשר ולשיוך האוטומטי לאחראים.'}</div>
+      ${!HELP && A.conf.length ? `<div style="margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:8px 10px">
+        <b>⚖️ מחלוקות מול עוזרים (${A.conf.length})</b> <span class="mute">– בחר מה נכון</span>
+        ${A.conf.map(([st, mine, his, n], i) => `<div class="row" style="padding:6px 0;border-top:1px solid var(--line)">
+          <span style="flex:1 1 140px"><b>${esc(st)}</b></span>
+          <button class="auto" data-cf="${i}" data-pick="mine">שלי: ${esc(toLabel(mine))}</button>
+          <button class="auto" data-cf="${i}" data-pick="his">${esc(n)}: ${esc(toLabel(his))}</button>
+        </div>`).join('')}
+      </div>` : ''}
+      ${HELP ? '' : `<div class="row" style="margin-top:8px"><button class="wa auto" id="helpSend">📤 שלח לעזרה בשיוך</button><span class="mute">אפשר לשלוח לכמה אנשים. כל אחד מחזיר קישור, והשיוכים שלך תמיד גוברים.</span></div>`}
       ${unknown.length ? `<div style="margin-top:8px"><span class="chip warn">כתובות מועמדים שלא זוהו (${unknown.length})</span> <span class="mute">${unknown.slice(0, 20).map(c => esc(c.c)).join(' · ')}</span></div>` : ''}
       <div class="row" style="margin-top:10px">
         <input id="sQ" placeholder="🔍 חיפוש רחוב" value="${esc(A.sQ)}">
         <select id="sF" class="auto">
           <option value="none">לא משויכים</option><option value="all">כל הרחובות</option>
           ${AREA_NAMES.map(a => `<option value="${esc(a)}">${esc(a)}</option>`).join('')}
+          <option value="ign">🚫 מוסתרים (${A.ignored.size})</option>
         </select>
       </div>
       <label class="mute" style="display:flex;gap:6px;align-items:center;margin:8px 2px"><input type="checkbox" id="sAll" style="width:auto"> סמן את כל המוצגים</label>
       <div class="tbl-wrap" id="sList" style="padding:0 10px"></div>
       <div class="row" style="position:sticky;bottom:0;background:#fff;padding:10px 0 2px">
-        <select id="sTo"><option value="">— שייך לשכונה —</option>${AREA_NAMES.map(a => `<option>${esc(a)}</option>`).join('')}<option value="-">הסר שיוך</option></select>
+        <select id="sTo"><option value="">— שייך לשכונה —</option>${AREA_NAMES.map(a => `<option>${esc(a)}</option>`).join('')}<option value="ign">🚫 הסתר – לא שייך אלינו</option><option value="-">הסר שיוך / החזר</option></select>
         <button class="pri auto" id="sGo">שייך (<span id="sN">0</span>)</button>
       </div>
     </div>`;
   $('#sF').value = A.sF;
-  const shown = () => all.filter(st => (A.sF === 'all' || (A.sF === 'none' ? !areaOfStreet(st) : areaOfStreet(st) === A.sF)) && (!A.sQ || st.includes(A.sQ)));
+  const shown = () => all.filter(st => (A.sF === 'ign' ? A.ignored.has(st) : !A.ignored.has(st) && (A.sF === 'all' || (A.sF === 'none' ? !areaOfStreet(st) : areaOfStreet(st) === A.sF))) && (!A.sQ || st.includes(A.sQ)));
   const draw = () => {
     const list = shown();
     $('#sList').innerHTML = list.length ? list.map(st => { const z = areaOfStreet(st);
@@ -567,11 +579,90 @@ function panelAreas(){
     if (!A.sSel.size) return toast('סמן רחובות');
     if (!to) return toast('בחר שכונה');
     for (const a of Object.keys(A.areas)) A.areas[a] = A.areas[a].filter(st => !A.sSel.has(st));
-    if (to !== '-') A.areas[to] = [...(A.areas[to] || []), ...A.sSel];
+    A.sSel.forEach(st => A.ignored.delete(st));
+    if (to === 'ign') A.sSel.forEach(st => A.ignored.add(st));
+    else if (to !== '-') A.areas[to] = [...(A.areas[to] || []), ...A.sSel];
     const n = A.sSel.size; A.sSel.clear();
-    const k = autoAssign(); saveA(); renderAdmin();
-    toast(`${n} רחובות ${to === '-' ? 'הוסרו' : 'שויכו ל' + to}${k ? ` · ${k} מועמדים שויכו לאחראים` : ''}`);
+    const k = afterAreas();
+    toast(`${n} רחובות ${to === '-' ? 'הוסרו' : to === 'ign' ? 'הוסתרו' : 'שויכו ל' + to}${k ? ` · ${k} מועמדים שויכו לאחראים` : ''}`);
   };
+  $('#panel').querySelectorAll('[data-cf]').forEach(b => b.onclick = () => {
+    const [st, , his] = A.conf[+b.dataset.cf];
+    if (b.dataset.pick === 'his') setStreet(st, his);
+    A.conf.splice(+b.dataset.cf, 1);
+    const k = afterAreas(); toast(`${st}: ${b.dataset.pick === 'his' ? 'עודכן' : 'נשאר השיוך שלך'}${k ? ` · ${k} מועמדים שויכו` : ''}`);
+  });
+  const hs = $('#helpSend');
+  if (hs) hs.onclick = async () => {
+    const url = baseUrl() + '#h=' + await pack({ a: A.areas, i: [...A.ignored] });
+    window.open('https://wa.me/?text=' + encodeURIComponent(`היי, אשמח לעזרה בשיוך רחובות בבית שמש לשכונות.\nבקישור מסמנים רחובות, בוחרים שכונה ולוחצים "שייך". רחוב שלא שייך אלינו (למשל בהר טוב) מסמנים "הסתר".\nהעבודה נשמרת אצלך, ובסוף לוחצים "שלח בחזרה":\n${url}`), '_blank');
+  };
+}
+
+/* ===================== עזרה בשיוך רחובות ===================== */
+function setStreet(st, to){
+  for (const a of Object.keys(A.areas)) A.areas[a] = A.areas[a].filter(x => x !== st);
+  A.ignored.delete(st);
+  if (to === 'ign') A.ignored.add(st); else if (to) A.areas[to] = [...(A.areas[to] || []), st];
+}
+const toLabel = to => to === 'ign' ? '🚫 מוסתר' : to;
+let HELP = null; // במצב עוזר: { src } – הקישור שממנו נפתח
+function afterAreas(){
+  if (HELP){ save('ct_help', { src: HELP.src, a: A.areas, i: [...A.ignored] }); renderHelp(); return 0; }
+  const k = autoAssign(); saveA(); renderAdmin(); return k;
+}
+function renderHelp(){
+  $('#hTitle').textContent = 'עזרה בשיוך רחובות';
+  $('#hSub').textContent = `${Object.values(A.areas).flat().length} משויכים · ${A.ignored.size} מוסתרים`;
+  $('#app').innerHTML = `<section class="panel on" id="panel"></section>
+    <div class="card"><h2>סיימת?</h2><div class="mute">לוחצים, ונפתח וואטסאפ עם קישור לשלוח בחזרה. אפשר לשלוח גם באמצע ולהמשיך אחר כך.</div>
+      <div class="row" style="margin-top:8px"><input id="hName" placeholder="השם שלך" value="${esc(localStorage.getItem('ct_help_name') || '')}"><button class="wa auto" id="hBack">📨 שלח בחזרה</button></div></div>`;
+  panelAreas();
+  $('#hBack').onclick = async () => {
+    const n = $('#hName').value.trim();
+    if (!n) { toast('כתוב את השם שלך'); return $('#hName').focus(); }
+    localStorage.setItem('ct_help_name', n);
+    const url = baseUrl() + '#r=' + await pack({ n, a: A.areas, i: [...A.ignored] });
+    window.open('https://wa.me/?text=' + encodeURIComponent(`שיוך רחובות מ${n}. לפתוח במכשיר של מסך המנהל:\n${url}`), '_blank');
+  };
+}
+// מיזוג קישור שחזר מעוזר. מה שכבר משויך או מוסתר אצל המנהל לא משתנה
+function mergeHelp(d){
+  const mine = new Map();
+  for (const [a, list] of Object.entries(A.areas)) for (const st of list) mine.set(st, a);
+  for (const st of A.ignored) mine.set(st, 'ign');
+  const add = [], conflicts = [];
+  const take = (st, to) => { const cur = mine.get(st); if (!cur) { add.push([st, to]); mine.set(st, to); } else if (cur !== to) conflicts.push([st, cur, to, d.n || 'עוזר']); };
+  for (const [a, list] of Object.entries(d.a || {})) if (AREA_NAMES.includes(a)) for (const st of list) take(st, a);
+  for (const st of d.i || []) take(st, 'ign');
+  const nA = add.filter(x => x[1] !== 'ign').length, nI = add.length - nA;
+  if (!add.length && !conflicts.length) return alert(`אין שיוכים חדשים מ${d.n || 'העוזר'}.`);
+  if (!confirm(`שיוך רחובות מ${d.n || 'עוזר'}:\n• ${nA} רחובות ישויכו לשכונות\n• ${nI} רחובות יוסתרו${conflicts.length ? `\n• ${conflicts.length} רחובות ששייכת אחרת – תבחר בלשונית השכונות מה נכון` : ''}\n\nלהוסיף?`)) return;
+  for (const [st, to] of add) to === 'ign' ? A.ignored.add(st) : (A.areas[to] = [...(A.areas[to] || []), st]);
+  A.conf = [...A.conf.filter(c => !conflicts.some(x => x[0] === c[0] && x[3] === c[3])), ...conflicts];
+  const k = autoAssign(); saveA(); A.tab = 'areas';
+  toast(`נוספו ${add.length} רחובות${conflicts.length ? ` · ${conflicts.length} ממתינים להכרעה שלך` : ''}${k ? ` · ${k} מועמדים שויכו לאחראים` : ''}`, 5000);
+}
+
+/* ===================== גיבוי ===================== */
+const BACKUP_SKIP = /^ct_(gh_token|cache_|help)/; // הטוקן לא נכנס לקובץ
+function downloadBackup(){
+  const data = {};
+  for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k.startsWith('ct_') && !BACKUP_SKIP.test(k)) data[k] = localStorage.getItem(k); }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'contact-tool', at: new Date().toISOString(), data })], { type: 'application/json' }));
+  a.download = `גיבוי-פנייה-למועמדים-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click(); URL.revokeObjectURL(a.href);
+}
+async function restoreBackup(file){
+  try {
+    const j = JSON.parse(await file.text());
+    if (j.app !== 'contact-tool' || !j.data) throw 0;
+    if (!confirm(`לשחזר גיבוי מ-${new Date(j.at).toLocaleString('he-IL')}?\nכל הנתונים במכשיר הזה יוחלפו בנתונים מהקובץ.`)) return;
+    for (const k of Object.keys(localStorage)) if (k.startsWith('ct_') && !BACKUP_SKIP.test(k)) localStorage.removeItem(k);
+    for (const [k, v] of Object.entries(j.data)) localStorage.setItem(k, v);
+    location.reload();
+  } catch { alert('הקובץ לא נראה כמו גיבוי של הכלי הזה'); }
 }
 
 // טלפון נשמר בקישור בלי 972 כדי לקצר
@@ -676,7 +767,17 @@ function panelLinks(){
           <button class="auto" data-copy="${c.id}">העתק קישור</button>
           <button class="wa auto" data-wa="${c.id}" ${c.p?'':'disabled title="אין טלפון לאחראי"'}>שלח לו בוואטסאפ</button>
         </div>`; }).join('') : '<div class="empty">אין אחראים עם מועמדים משויכים</div>'}
+    </div>
+    <div class="card">
+      <h2>גיבוי ומעבר למכשיר אחר</h2>
+      <div class="mute">הקובץ כולל אחראים, נוסחים, מועמדים ושיוכי רחובות. טוקן הגיטהאב לא נכלל, ובמכשיר החדש צריך להזין אותו שוב. שמור את הקובץ במקום בטוח, כי יש בו טלפונים של מועמדים.</div>
+      <div class="row" style="margin-top:8px">
+        <button class="pri auto" id="bkDown">⬇️ הורד קובץ גיבוי</button>
+        <label class="btn auto" style="cursor:pointer">⬆️ שחזר מקובץ<input type="file" id="bkUp" accept=".json,application/json" hidden></label>
+      </div>
     </div>`;
+  $('#bkDown').onclick = downloadBackup;
+  $('#bkUp').onchange = e => e.target.files[0] && restoreBackup(e.target.files[0]);
 
   $('#ghSave').onclick = async () => {
     localStorage.setItem('ct_gh_token', $('#ghTok').value.trim());
@@ -736,12 +837,13 @@ function renderCoord(){
     ${shown.length ? shown.map(x => `
       <div class="person">
         <div class="top">
-          <div><div class="name">${esc(x.f)} ${esc(x.l)}</div><div class="mute">${esc(x.c)}${x.c ? ' · ' : ''}<span class="nowrap" dir="ltr">${fmtPhone(x.p)}</span>${x.d ? ' · נרשם ' + esc(x.d) : ''}${x.m ? ' · נשלחה הודעה ' + x.m : ''}</div></div>
+          <div><div class="name">${esc(x.f)} ${esc(x.l)}</div><div class="mute">${esc(x.c)}${x.c ? ' · ' : ''}<span class="nowrap" dir="ltr" ${x.w ? 'style="text-decoration:line-through"' : ''}>${fmtPhone(x.p)}</span>${x.w ? ` · <b style="color:var(--wa)">וואטסאפ: <span class="nowrap" dir="ltr">${fmtPhone(x.w)}</span></b>` : ''}${x.d ? ' · נרשם ' + esc(x.d) : ''}${x.m ? ' · נשלחה הודעה ' + x.m : ''}</div></div>
           <span class="chip s-${x.s}">${statusLabel(x.s)}</span>
         </div>
         <div class="actions">
           ${t.map(([title], i) => `<button class="wa" data-send="${x.id}" data-t="${i}">${esc(title.split('–')[0].trim() || 'הודעה ' + (i+1))}</button>`).join('')}
           <a class="btn" href="tel:${localPhone(x.p)}" style="flex:0 0 auto">📞</a>
+          <button data-alt="${x.id}" title="מספר וואטסאפ אחר" style="flex:0 0 auto">📱${x.w ? '✏️' : '+'}</button>
         </div>
         <div class="row" style="margin-top:8px">
           <select data-st="${x.id}">${STATUSES.map(([k, v]) => `<option value="${k}" ${x.s===k?'selected':''}>${v}</option>`).join('')}</select>
@@ -766,6 +868,14 @@ function renderCoord(){
   $('#app').querySelectorAll('[data-note]').forEach(inp => inp.onchange = () => { setSt(inp.dataset.note, { n: inp.value.trim() }); toast('נשמר'); });
   $('#app').querySelectorAll('[data-area]').forEach(s => s.onchange = () => { setSt(s.dataset.area, { z: s.value }); renderCoord(); });
   $('#app').querySelectorAll('[data-grp]').forEach(cb => cb.onchange = () => { setSt(cb.dataset.grp, { g: cb.checked }); renderCoord(); });
+  $('#app').querySelectorAll('[data-alt]').forEach(b => b.onclick = () => {
+    const x = list.find(y => y.id === b.dataset.alt);
+    const v = prompt(`מספר וואטסאפ אחר ל${x.f} ${x.l}\n(השאר ריק כדי לחזור למספר המקורי)`, x.w ? localPhone(x.w) : '');
+    if (v === null) return;
+    const w = normPhone(v);
+    if (v.trim() && !/^9725\d{8}$/.test(w) && !confirm('המספר לא נראה כמו נייד ישראלי. לשמור בכל זאת?')) return;
+    setSt(x.id, { w: w === x.id ? '' : w }); toast(w && w !== x.id ? 'נשמר – הוואטסאפ יישלח למספר החדש' : 'חזר למספר המקורי'); renderCoord();
+  });
   $('#app').querySelectorAll('[data-share]').forEach(b => b.onclick = () => {
     const x = list.find(y => y.id === b.dataset.share);
     if (!x.z) { toast('בחר שכונה קודם'); return $(`[data-area="${x.id}"]`)?.focus(); }
@@ -779,7 +889,7 @@ function renderCoord(){
     renderCoord();
   };
   $('#summary').onclick = () => {
-    const lines = list.filter(x => x.s !== 's0').map(x => `${x.f} ${x.l}`.trim() + ' – ' + statusLabel(x.s) + (x.s === 'oth' && x.n ? `: ${x.n}` : '') + (x.g ? ' · איש קשר נשלח לקבוצה' : ''));
+    const lines = list.filter(x => x.s !== 's0').map(x => `${x.f} ${x.l}`.trim() + ' – ' + statusLabel(x.s) + (x.s === 'oth' && x.n ? `: ${x.n}` : '') + (x.w ? ` · וואטסאפ במספר אחר: ${localPhone(x.w)}` : '') + (x.g ? ' · איש קשר נשלח לקבוצה' : ''));
     if (!lines.length) return toast('עוד לא סומן אף מועמד');
     const left = counts.s0 || 0;
     const text = `סיכום פנייה – ${c.n}\n\n${lines.join('\n')}${left ? `\n\nעוד לא טופלו: ${left}` : ''}`;
@@ -787,7 +897,7 @@ function renderCoord(){
   };
   $('#app').querySelectorAll('[data-send]').forEach(b => b.onclick = () => {
     const x = list.find(y => y.id === b.dataset.send); const i = +b.dataset.t;
-    openSend({ title: t[i][0], toLabel: `אל: ${x.f} ${x.l} (${fmtPhone(x.p)})`, phone: x.p,
+    openSend({ title: t[i][0], toLabel: `אל: ${x.f} ${x.l} (${fmtPhone(x.w || x.p)})`, phone: x.w || x.p,
       text: fill(t[i][1], varsFor(x, c)),
       onSent: () => {
         const cur = getSt(x.id);
@@ -816,6 +926,20 @@ async function loadShared(){
       C.data = cached; toast('מוצגת הגרסה השמורה');
     }
     renderCoord(); return;
+  }
+  const h = location.hash.match(/^#([hr])=(.+)$/);
+  if (h) {
+    let d;
+    try { d = await unpack(h[2], true); }
+    catch { $('#app').innerHTML = '<div class="empty">הקישור פגום או חתוך. בקש קישור חדש.</div>'; return; }
+    if (h[1] === 'h') {
+      const saved = load('ct_help', null);
+      const st = saved && saved.src === h[2] ? saved : { a: d.a, i: d.i };
+      HELP = { src: h[2] }; A.cands = []; A.areas = st.a || {}; A.ignored = new Set(st.i || []);
+      renderHelp(); return;
+    }
+    history.replaceState(null, '', baseUrl());
+    mergeHelp(d);
   }
   const m = location.hash.match(/^#([dz])=(.+)$/);
   if (m) {
