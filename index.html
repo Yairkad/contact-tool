@@ -198,6 +198,13 @@ async function copyContactName(x, area){
   try { await navigator.clipboard.writeText(name); toast('הועתק – בוואטסאפ: שמור איש קשר והדבק בשם', 4000); }
   catch { prompt('העתק את השם:', name); }
 }
+// באפליקציית האנדרואיד: שמירה ושיתוף של איש קשר. בדפדפן רגיל נשאר "העתק שם"
+const NATIVE = !!window.Capacitor?.isNativePlatform?.();
+const NP = NATIVE ? window.Capacitor.Plugins : null;
+async function nativeContact(how, x, area){
+  try { await NP.Contact[how]({ name: contactName(x, area), phone: localPhone(x.w || x.p) }); }
+  catch (e) { toast(e?.message || 'הפעולה נכשלה'); }
+}
 const waLink = (phone, text) => `https://wa.me/${normPhone(phone)}?text=${encodeURIComponent(text)}`;
 
 /* ===== דחיסה לקישור: JSON → deflate → base64url ===== */
@@ -895,6 +902,7 @@ function renderCoord(){
       </div>
       <div class="row">
         <button class="wa" id="summary">📋 שלח סיכום לקבוצה בוואטסאפ</button>
+        ${NATIVE ? '<button class="auto" id="appSwitch" title="החלפת הקישור האישי">🔗 החלף קישור</button>' : ''}
         ${C.src ? '<button class="auto" id="refresh">🔄 רענן רשימה</button>' : ''}
       </div>
     </div>
@@ -915,7 +923,7 @@ function renderCoord(){
         </div>
         ${(x.s === 'pend' || x.s === 'ok') ? `<div class="share">
           <select data-area="${x.id}" title="שכונה">${x.z ? '' : '<option value="">בחר שכונה…</option>'}${AREA_NAMES.map(a => `<option ${x.z===a?'selected':''}>${a}</option>`).join('')}</select>
-          <button class="wa" data-share="${x.id}">📋 העתק שם</button>
+          ${NATIVE ? `<button class="wa" data-nsave="${x.id}">💾 שמור איש קשר</button><button class="auto" data-nshare="${x.id}" title="שתף איש קשר">📤</button>` : `<button class="wa" data-share="${x.id}">📋 העתק שם</button>`}
         </div>
         <div class="row" style="margin-top:6px">
           <span class="mute">${x.z ? esc(contactName(x, x.z)) : ''}</span>
@@ -940,6 +948,12 @@ function renderCoord(){
     if (v.trim() && !/^9725\d{8}$/.test(w) && !confirm('המספר לא נראה כמו נייד ישראלי. לשמור בכל זאת?')) return;
     setSt(x.id, { w: w === x.id ? '' : w }); toast(w && w !== x.id ? 'נשמר – הוואטסאפ יישלח למספר החדש' : 'חזר למספר המקורי'); renderCoord();
   });
+  $('#app').querySelectorAll('[data-nsave],[data-nshare]').forEach(b => b.onclick = () => {
+    const x = list.find(y => y.id === (b.dataset.nsave || b.dataset.nshare));
+    if (!x.z) { toast('בחר שכונה קודם'); return $(`[data-area="${x.id}"]`)?.focus(); }
+    nativeContact(b.dataset.nsave ? 'open' : 'share', x, x.z);
+  });
+  const sw = $('#appSwitch'); if (sw) sw.onclick = () => { localStorage.removeItem('ct_app_link'); location.href = baseUrl(); };
   $('#app').querySelectorAll('[data-share]').forEach(b => b.onclick = () => {
     const x = list.find(y => y.id === b.dataset.share);
     if (!x.z) { toast('בחר שכונה קודם'); return $(`[data-area="${x.id}"]`)?.focus(); }
@@ -978,7 +992,35 @@ async function loadShared(){
   C.data = norm2(await fetchPublished(repo, fid, key));
   save('ct_cache_' + fid, C.data); // לשימוש אם אין רשת
 }
+// באפליקציה: זוכרים את הקישור האישי, ופותחים קישורים לכלי שנלחצו בוואטסאפ
+function appStart(){
+  $('#hTitle').textContent = 'פנייה למועמדים'; $('#hSub').textContent = 'ברוך הבא';
+  $('#app').innerHTML = `<div class="card"><h2>הדבק את הקישור האישי שקיבלת</h2>
+    <div class="mute">הקישור נשמר באפליקציה, ובפעם הבאה היא תיפתח ישר על הרשימה שלך.</div>
+    <div class="row" style="margin-top:10px"><input id="apLink" dir="ltr" placeholder="https://..."><button class="pri auto" id="apGo">פתח</button></div></div>
+    <div class="card"><button class="auto" id="apAdmin">אני מנהל – למסך הניהול</button></div>`;
+  $('#apGo').onclick = () => {
+    const u = $('#apLink').value.trim(), m = u.match(/#[kzd]=.+$/);
+    if (!m) return toast('זה לא נראה כמו קישור אישי לכלי');
+    location.href = baseUrl() + m[0];
+  };
+  $('#apAdmin').onclick = () => { localStorage.setItem('ct_app_mode', 'admin'); renderAdmin(); };
+}
+async function appInit(){
+  NP.App?.addListener?.('appUrlOpen', e => { if (e?.url?.startsWith(baseUrl()) && e.url !== location.href) location.href = e.url; });
+  const launch = (await NP.App?.getLaunchUrl?.().catch(() => null))?.url;
+  if (launch && launch.startsWith(baseUrl()) && launch.includes('#') && launch !== location.href && sessionStorage.getItem('ct_launch') !== launch) {
+    sessionStorage.setItem('ct_launch', launch); location.replace(launch); return true;
+  }
+  if (/^#[kzd]=/.test(location.hash)) { localStorage.setItem('ct_app_link', location.href); return false; }
+  if (location.hash) return false;
+  if (localStorage.getItem('ct_app_mode') === 'admin') return false;
+  const saved = localStorage.getItem('ct_app_link');
+  if (saved) { location.replace(saved); return true; }
+  appStart(); return true;
+}
 (async function init(){
+  if (NATIVE && await appInit()) return;
   const k = location.hash.match(/^#k=([\w-]+)\.([\w-]+)(?:\.(.+))?$/);
   if (k) {
     C.src = { fid: k[1], key: k[2], repo: k[3] ? decodeURIComponent(k[3]) : repoFromLocation() };

@@ -1,0 +1,12 @@
+{
+  "name": "contact-tool-app",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Android wrapper for the contact tool (adds save/share contact)",
+  "dependencies": {
+    "@capacitor/android": "^7.6.11",
+    "@capacitor/app": "^7.1.2",
+    "@capacitor/cli": "^7.6.11",
+    "@capacitor/core": "^7.6.11"
+  }
+}

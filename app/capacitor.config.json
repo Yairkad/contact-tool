@@ -1,0 +1,10 @@
+{
+  "appId": "il.contacttool.app",
+  "appName": "פנייה למועמדים",
+  "webDir": "www",
+  "server": {
+    "url": "https://yairkad.github.io/contact-tool/",
+    "allowNavigation": ["yairkad.github.io"]
+  },
+  "android": { "allowMixedContent": false }
+}

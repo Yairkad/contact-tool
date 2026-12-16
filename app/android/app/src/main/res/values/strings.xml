@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">פנייה למועמדים</string>
+    <string name="title_activity_main">פנייה למועמדים</string>
+    <string name="package_name">il.contacttool.app</string>
+    <string name="custom_url_scheme">il.contacttool.app</string>
+</resources>
